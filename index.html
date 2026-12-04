@@ -1,0 +1,2657 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>芽芽的花园 Sprout Garden</title>
+<meta name="description" content="芽芽的花园 Sprout Garden：用手指挖开泥土、拔掉木塞，让水流到小种子芽芽的根边，看它开花。每一关都藏着一条自然规律：水往低处流、水面是平的、装满会溢出、连通的管子水面一样高、沙子会吸水。">
+<meta name="theme-color" content="#7cc8ff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%237cc8ff'/%3E%3Crect y='40' width='64' height='24' fill='%23a8703f'/%3E%3Crect y='38' width='64' height='5' fill='%235cb83f'/%3E%3Cpath d='M32 40V22' stroke='%234caf50' stroke-width='4' stroke-linecap='round'/%3E%3Cellipse cx='24' cy='30' rx='7' ry='4' fill='%236cd05a' transform='rotate(-30 24 30)'/%3E%3Cellipse cx='40' cy='30' rx='7' ry='4' fill='%236cd05a' transform='rotate(30 40 30)'/%3E%3Ccircle cx='32' cy='17' r='8' fill='%23ff7eb3'/%3E%3Ccircle cx='32' cy='17' r='4' fill='%23ffd34d'/%3E%3Ccircle cx='32' cy='54' r='4' fill='%234fb2f5'/%3E%3C/svg%3E">
+<style>
+  :root { --ink: #3b3326; --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px); }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #7cc8ff; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif; font-weight: 600; color: var(--ink);
+    user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; }
+  button { font-family: inherit; font-weight: 700; cursor: pointer; border: none; color: inherit; background: none; padding: 0; }
+  #cv { position: fixed; inset: 0; z-index: 0; touch-action: none; }
+  .screen { position: fixed; inset: 0; z-index: 4; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .3s, visibility 0s .3s;
+    display: flex; align-items: center; justify-content: center; padding: calc(var(--st) + 12px) 16px calc(var(--sb) + 12px); }
+  .screen.on { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .3s; }
+  .screen.dim { background: rgba(40, 30, 15, .35); }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 30px; min-width: 190px; border-radius: 999px;
+    font-size: 24px; color: #fff; letter-spacing: .06em; text-shadow: 0 2px 0 rgba(20, 90, 20, .3);
+    background: linear-gradient(180deg, #a8f08a 0%, #5fcf4f 55%, #3fb43f 100%);
+    box-shadow: inset 0 3px 0 rgba(255, 255, 255, .55), 0 7px 0 #2b8a2f, 0 12px 24px rgba(30, 60, 20, .25); transition: transform .08s, box-shadow .08s; }
+  .btn:active { transform: translateY(5px); box-shadow: inset 0 3px 0 rgba(255, 255, 255, .55), 0 2px 0 #2b8a2f; }
+  .btn.sky { text-shadow: 0 2px 0 rgba(20, 60, 120, .3); background: linear-gradient(180deg, #9fdcff 0%, #4fb2f5 55%, #3496e6 100%); box-shadow: inset 0 3px 0 rgba(255,255,255,.5), 0 7px 0 #1f6fb8, 0 12px 24px rgba(10,50,110,.25); }
+  .btn.sky:active { box-shadow: inset 0 3px 0 rgba(255,255,255,.5), 0 2px 0 #1f6fb8; }
+  .btn.sun { text-shadow: 0 2px 0 rgba(150, 70, 0, .3); background: linear-gradient(180deg, #ffe17a 0%, #ffb53c 55%, #ff9a2e 100%); box-shadow: inset 0 3px 0 rgba(255, 255, 255, .6), 0 7px 0 #d8701c, 0 12px 24px rgba(80, 40, 0, .25); }
+  .btn.sun:active { box-shadow: inset 0 3px 0 rgba(255, 255, 255, .6), 0 2px 0 #d8701c; }
+  .btn.small { font-size: 19px; padding: 10px 22px; min-width: 120px; }
+  .rbtn { cursor: pointer; width: 50px; height: 50px; border-radius: 50%; font-size: 23px; display: inline-flex; align-items: center; justify-content: center; flex: none;
+    background: rgba(255, 255, 255, .92); box-shadow: 0 5px 0 rgba(60, 100, 160, .35), 0 8px 18px rgba(30, 50, 90, .18); transition: transform .08s, box-shadow .08s, background .2s; }
+  .rbtn:active { transform: translateY(4px); box-shadow: 0 1px 0 rgba(60, 100, 160, .35); }
+  .rbtn svg { width: 24px; height: 24px; fill: none; stroke: #3b3326; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .rbtn.off { opacity: .45; }
+  .rbtn.on { background: #ffe17a; }
+  .rbtn.lang { font-size: 17px; }
+
+  .card { background: rgba(255, 252, 242, .97); border-radius: 30px; padding: 22px 24px; box-shadow: 0 10px 0 rgba(120, 90, 40, .25), 0 20px 50px rgba(40, 30, 10, .3);
+    text-align: center; max-width: 560px; width: 100%; max-height: 100%; overflow: auto; }
+  .card h2 { margin: 0 0 8px; font-size: 30px; }
+  .card p { margin: 6px 0; font-size: 18px; line-height: 1.5; }
+  .row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
+
+  /* 首页 */
+  #title { flex-direction: column; justify-content: flex-start; padding-top: calc(var(--st) + 6vh); gap: 3vh; }
+  .logo h1 { margin: 0; font-size: clamp(46px, 10vw, 84px); line-height: 1.1; letter-spacing: .04em; white-space: nowrap; font-weight: 800; text-align: center; }
+  .logo h1 span { display: inline-block; color: var(--c); text-shadow: 0 4px 0 var(--d), 0 6px 0 var(--d), 0 12px 18px rgba(30, 40, 20, .3);
+    -webkit-text-stroke: 2px #fff; paint-order: stroke fill; animation: bob 2.6s ease-in-out infinite; animation-delay: calc(var(--i) * .15s); }
+  @keyframes bob { 0%, 60%, 100% { transform: translateY(0) } 30% { transform: translateY(-10px) rotate(-3deg) } }
+  .logo .en { text-align: center; font-size: 18px; letter-spacing: .5em; color: #fff; text-shadow: 0 2px 0 rgba(40, 80, 140, .45); margin-top: 6px; padding-left: .5em; }
+  .tog { position: fixed; z-index: 5; right: 14px; top: calc(var(--st) + 12px); display: flex; gap: 10px; }
+  .ver { position: fixed; right: 12px; bottom: calc(var(--sb) + 6px); font-size: 12px; color: rgba(255, 255, 255, .85); }
+
+  /* 选关 */
+  #select .card { max-width: 720px; }
+  .wtabs { display: flex; gap: 6px; justify-content: center; margin: 4px 0 14px; flex-wrap: wrap; }
+  .wtabs button { padding: 6px 10px; border-radius: 999px; font-size: 14px; white-space: nowrap; background: rgba(120, 90, 40, .1); display: inline-flex; flex-direction: column; align-items: center; line-height: 1.2; }
+  .wtabs button small { font-size: 11px; opacity: .7; font-weight: 600; }
+  .wtabs button.on { background: #5fcf4f; color: #fff; box-shadow: 0 4px 0 #2b8a2f; }
+  .wtabs button.lock { opacity: .55; }
+  .lvgrid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  .lv { aspect-ratio: 1; border-radius: 22px; font-size: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
+    background: linear-gradient(180deg, #fff6df, #f6e2b5); color: #7a5520; box-shadow: 0 5px 0 #d4b47a; }
+  .lv:active { transform: translateY(4px); box-shadow: 0 1px 0 #d4b47a; }
+  .lv .fl { font-size: 30px; line-height: 1.15; }
+  .lv .bg { font-size: 11px; letter-spacing: 1px; min-height: 14px; }
+  .lv .bg i { font-style: normal; opacity: .25; filter: grayscale(1); }
+  .lv.lock { background: #ddd8cc; box-shadow: 0 5px 0 #b3ab98; color: #8d8574; }
+  .toast { position: fixed; left: 50%; bottom: calc(var(--sb) + 30px); transform: translateX(-50%); z-index: 9; background: rgba(40, 30, 15, .82); color: #fff; padding: 10px 20px; border-radius: 999px; font-size: 17px; opacity: 0; transition: opacity .25s; pointer-events: none; white-space: nowrap; }
+  .toast.on { opacity: 1; }
+
+  /* 过关 */
+  .wtitle { font-size: 32px; margin: 0 0 4px; }
+  .wbugs { font-size: 44px; letter-spacing: 8px; margin: 2px 0 10px; }
+  .wbugs span { display: inline-block; transform: scale(.4); opacity: .25; filter: grayscale(1); transition: transform .35s cubic-bezier(.3, 1.8, .5, 1), opacity .2s, filter .2s; }
+  .wbugs span.on { transform: scale(1); opacity: 1; filter: none; }
+  .know { display: flex; align-items: center; gap: 14px; text-align: left; background: #e9f7ff; border-radius: 22px; padding: 14px 16px; margin: 4px 0; box-shadow: inset 0 0 0 3px #bfe6ff; }
+  .know .ke { font-size: 52px; flex: none; }
+  .know .kt { font-size: 21px; line-height: 1.4; flex: 1; }
+  .know .kw { margin-top: 4px; font-size: 16px; color: #2b7bbf; cursor: pointer; }
+  .know .kw b { font-size: 22px; letter-spacing: .02em; }
+  .know .ks { flex: none; width: 46px; height: 46px; font-size: 22px; }
+  .klabel { font-size: 14px; color: #2b7bbf; text-align: left; margin: 0 0 2px 6px; letter-spacing: .1em; }
+  .link { margin-top: 12px; font-size: 16px; color: #8a6a3a; text-decoration: underline; }
+
+  /* 游戏中按钮 */
+  .hud { position: fixed; z-index: 3; display: none; gap: 10px; top: calc(var(--st) + 8px); }
+  body.playing .hud { display: flex; }
+  #hudL { left: 12px; }
+  #hudR { right: 12px; }
+  #replayBar { position: fixed; z-index: 3; left: 50%; bottom: calc(var(--sb) + 14px); transform: translateX(-50%); display: none; align-items: center; gap: 12px;
+    background: rgba(255, 252, 242, .95); padding: 8px 10px 8px 18px; border-radius: 999px; font-size: 18px; box-shadow: 0 6px 18px rgba(40, 30, 10, .25); white-space: nowrap; }
+  body.replay #replayBar { display: flex; }
+  body.replay .hud { display: none; }
+  @media (max-height: 560px) { .logo h1 { font-size: 44px; } #title { gap: 14px; padding-top: calc(var(--st) + 16px); } .lv .fl { font-size: 24px; } .lvgrid { gap: 8px; } .card { padding: 14px 18px; } }
+
+/* 游戏厅统一返回按钮（各游戏相同）：左上角；标题 / 暂停 / 结算界面显示，正在操作时隐藏 */
+#hallHome{position:fixed;z-index:2147483000;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));display:inline-flex;align-items:center;gap:6px;height:40px;margin:0;padding:0 14px 0 10px;box-sizing:border-box;border-radius:20px;background:rgba(18,20,36,.62);color:#fff;border:1px solid rgba(255,255,255,.6);box-shadow:0 4px 14px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font:600 15px/1 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;letter-spacing:.08em;text-decoration:none;white-space:nowrap;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none;transition:opacity .25s,transform .1s}
+#hallHome:hover{background:rgba(18,20,36,.8)}
+#hallHome:active{transform:scale(.94)}
+#hallHome svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+body.hall-hide #hallHome{opacity:0;visibility:hidden;pointer-events:none}
+body:not(.hall-hide) #hudL{visibility:hidden}
+</style>
+</head>
+<body>
+<a id="hallHome" href="https://hitanorain.github.io/" title="回到游戏厅" aria-label="回到游戏厅"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>游戏厅</span></a>
+<canvas id="cv"></canvas>
+<div id="safe" style="position:fixed;bottom:0;left:0;width:1px;height:env(safe-area-inset-bottom,0px);padding-top:env(safe-area-inset-top,0px);pointer-events:none;visibility:hidden"></div>
+
+<div class="hud" id="hudL">
+  <button class="rbtn" id="pauseBtn" aria-label="暂停"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button>
+</div>
+<div class="hud" id="hudR">
+  <button class="rbtn" id="hintBtn" aria-label="提示">💡</button>
+  <button class="rbtn" id="slowBtn" aria-label="慢动作">🐢</button>
+  <button class="rbtn" id="restartBtn" aria-label="重新开始"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
+</div>
+<div id="replayBar"><span data-i="replaying"></span><button class="btn small sky" id="skipBtn" data-i="skip"></button></div>
+
+<div class="screen on" id="title">
+  <div class="logo"><h1><span style="--c:#7fd35a;--d:#3f9a2f;--i:0">芽</span><span style="--c:#ff8fb8;--d:#d0527f;--i:1">芽</span><span style="--c:#ffc93c;--d:#c98a12;--i:2">的</span><span style="--c:#6fc4ff;--d:#2f86c9;--i:3">花</span><span style="--c:#c69bff;--d:#8a5ad0;--i:4">园</span></h1><div class="en">SPROUT GARDEN</div></div>
+  <button class="btn" id="playBtn"><span data-i="play"></span> ▶</button>
+  <div class="tog">
+    <button class="rbtn" id="musicBtn" aria-label="音乐">🎵</button>
+    <button class="rbtn" id="sfxBtn" aria-label="音效">🔊</button>
+    <button class="rbtn" id="voiceBtn" aria-label="语音">🗣️</button>
+    <button class="rbtn lang" id="langBtn" aria-label="语言">EN</button>
+  </div>
+  <div class="ver" id="ver"></div>
+</div>
+
+<div class="screen" id="select">
+  <div class="card">
+    <div class="wtabs" id="wtabs"></div>
+    <div class="lvgrid" id="lvgrid"></div>
+    <div class="row"><button class="btn small sky" id="backTitle" data-i="back"></button></div>
+  </div>
+</div>
+
+<div class="screen dim" id="pause">
+  <div class="card" style="max-width:380px">
+    <h2 data-i="paused"></h2>
+    <div class="row" style="flex-direction:column;align-items:center">
+      <button class="btn" id="resumeBtn" data-i="resume"></button>
+      <button class="btn sun" id="pRestart" data-i="restart"></button>
+      <button class="btn sky" id="pLevels" data-i="levels"></button>
+    </div>
+  </div>
+</div>
+
+<div class="screen dim" id="win">
+  <div class="card">
+    <div class="wtitle" id="wTitle"></div>
+    <div class="wbugs" id="wBugs"><span>🐞</span><span>🐞</span><span>🐞</span></div>
+    <div class="klabel" data-i="learned"></div>
+    <div class="know">
+      <div class="ke" id="kE"></div>
+      <div class="kt"><div id="kT"></div><div class="kw" id="kW"></div></div>
+      <button class="rbtn ks" id="kSay" aria-label="朗读">🔊</button>
+    </div>
+    <div class="row">
+      <button class="btn sky small" id="replayBtn">🐢 <span data-i="replay"></span></button>
+      <button class="btn sun small" id="againBtn">🔄 <span data-i="again"></span></button>
+      <button class="btn small" id="nextBtn"><span data-i="next"></span> ▶</button>
+    </div>
+    <button class="link" id="wLevels" data-i="levels"></button>
+  </div>
+</div>
+
+<div class="screen dim" id="fail">
+  <div class="card" style="max-width:440px">
+    <div style="font-size:56px">🥀</div>
+    <h2 id="fTitle"></h2>
+    <p id="fSub"></p>
+    <div class="row">
+      <button class="btn sun" id="fRetry">🔄 <span data-i="again"></span></button>
+      <button class="btn sky small" id="fHint">💡 <span data-i="hint"></span></button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+const VERSION = 'v2.0';
+const $ = s => document.querySelector(s);
+// ===================== 物理模拟（不碰 DOM，node 里也能跑） =====================
+// SIM-BEGIN
+const GW = 120, GH = 84, SURF = 14;               // 关卡格子：120 × 84，默认第 14 行是地面（关卡可以用 surf 改）
+const EMPTY = 0, DIRT = 1, ROCK = 2, WOOD = 3, SAND = 4, ICE = 5, SNOW = 6;
+const SIM = { G: 0.02, HR: 1.6, RHO0: 2.2, K: 0.05, KN: 0.1, VMAX: 0.85, DAMP: 0.996, SPACE: 0.72, SUB: 2, VISC: 0.1, FRIC: 0.998, COH: 0.3,
+  SAND_CAP: 2, SAND_SEARCH: 200, SAND_RATE: 0.02, SEED_R: 3.4, SEED_RATE: 3, BUG_R: 2.6, BUG_HITS: 3, DIG_R: 2.7, MAXP: 1600,
+  // 冷和热：温度场 T（火石 = 1，冰石 = -1，慢慢扩散、慢慢变回 0）
+  TD: 0.6, TDECAY: 0.006, SRC_R: 2.2, ICE_T: 3, SNOW_T: 2, ICE_SINK: 0.1, EVAP_T: 0.7, EVAP: 0.04, FREEZE_T: -0.3, FREEZE: 0.12, WARM_T: 90, STEAM_DELAY: 50,
+  // 光
+  LIGHT_HEAT: 0.5, LIGHT_R: 2.2, BUG_LIT: 18, PLANT_H: 7,
+  // 风
+  GUST_LIFE: 22, GUST_R: 6, GUST_PUSH: 0.018, FLUFF_G: 0.004, FLUFF_DRAG: 0.025, FLUFF_VMAX: 0.5, CLOUD_PUSH: 0.01, CLOUD_DRAG: 0.06, UPDRAFT: 0.011, FLUFF_LIFT: 0.12, FLUFF_HOME: 300, RAIN_EVERY: 3, SOAK_RATE: 0.01,
+  // 机械
+  BALL_G: 0.02, BALL_E: 0.2, HIT_P: 2.0, LEVER_HIT: 0.35, RHO_N: 1.9 };
+
+function distSeg(px, py, ax, ay, bx, by) {
+  const dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy;
+  let t = l ? ((px - ax) * dx + (py - ay) * dy) / l : 0; t = t < 0 ? 0 : t > 1 ? 1 : t;
+  const ex = ax + dx * t - px, ey = ay + dy * t - py; return Math.sqrt(ex * ex + ey * ey);
+}
+// 形状：{k, c:[[x,y],...], r} 圆头线段；或 {k, b:[x,y,w,h]} 矩形
+// k：E 挖空  e 只挖泥土  R 石头  S 沙子  D 泥土  I 冰  N 雪
+function inShape(s, x, y) {
+  if (s.b) { const [bx, by, bw, bh] = s.b; return x >= bx && x < bx + bw && y >= by && y < by + bh; }
+  const c = s.c;
+  if (c.length === 1) { const dx = x - c[0][0], dy = y - c[0][1]; return dx * dx + dy * dy < s.r * s.r; }
+  for (let i = 0; i < c.length - 1; i++) if (distSeg(x, y, c[i][0], c[i][1], c[i + 1][0], c[i + 1][1]) < s.r) return true;
+  return false;
+}
+function levelShapes(def) {
+  const list = def.shapes.slice();
+  if (!def.noPocket) list.push({ k: 'e', c: [def.seed], r: 3.6 });
+  for (const b of def.bugs) if (!b[2]) list.push({ k: 'e', c: [b], r: 2.2 });
+  return list;
+}
+const CELL_OF = { E: EMPTY, R: ROCK, S: SAND, D: DIRT, I: ICE, N: SNOW };
+function makeWorld(def) {
+  const surf = def.surf ?? SURF;
+  const grid = new Uint8Array(GW * GH), wet = new Uint8Array(GW * GH), q = new Uint8Array(GW * GH);
+  for (let y = surf; y < GH; y++) for (let x = 0; x < GW; x++) grid[y * GW + x] = DIRT;
+  for (const s of levelShapes(def)) {
+    for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
+      if (!inShape(s, x + .5, y + .5)) continue;
+      const i = y * GW + x;
+      if (s.k === 'e') { if (grid[i] === DIRT) grid[i] = EMPTY; }
+      else grid[i] = CELL_OF[s.k];
+    }
+  }
+  let frozen = 0;
+  for (let i = 0; i < GW * GH; i++) if (grid[i] === ICE) { q[i] = 2; frozen += 2; } else if (grid[i] === SNOW) { q[i] = 1; frozen++; }
+  const wmap = new Int16Array(GW * GH).fill(-1);
+  const wood = (def.wood || []).map(b => ({ b, f: b[4] || '', gone: false }));
+  wood.forEach((wd, k) => { const [bx, by, bw, bh] = wd.b; for (let y = by; y < by + bh; y++) for (let x = bx; x < bx + bw; x++) { grid[y * GW + x] = WOOD; wmap[y * GW + x] = k; } });
+  const M = SIM.MAXP, F = () => new Float32Array(M);
+  const w = { def, surf, grid, wet, q, wmap, wood, frozen, n: 0, x: F(), y: F(), vx: F(), vy: F(), ox: F(), oy: F(), rx: F(), ry: F(),
+    seed: { x: def.seed[0], y: def.seed[1], got: 0, warm: def.cold ? 0 : SIM.WARM_T }, bugs: def.bugs.map(b => ({ x: b[0], y: b[1], hit: 0, lit: 0, got: false })),
+    lost: 0, step: 0, drank: 0, ev: [], gusts: [], rays: [], lightGot: 0, lit: false, fluffDone: false, steam: [], iceDirty: true };
+  // 物件
+  w.objs = (def.objs || []).map((o, k) => {
+    const r = Object.assign({}, o, { k });
+    if (o.t === 'ball') { r.vx = 0; r.vy = 0; r.m = o.m || (o.mat === 'wood' ? 1 : 4); r.dens = o.mat === 'wood' ? .45 : 2.6; r.rope = o.rope ? o.rope.slice() : null; r.len = o.rope ? Math.hypot(o.x - o.rope[0], o.y - o.rope[1]) : 0; r.pr = o.r + .3; }
+    if (o.t === 'lever') { r.a = (o.a || 0) * Math.PI / 180; r.w = 0; r.lim = (o.lim || 25) * Math.PI / 180; r.I = o.I || 60; }
+    if (o.t === 'cloud') { r.vx = 0; r.store = o.rain || 0; r.full = o.rain || 0; r.x0 = o.x0 ?? 8; r.x1 = o.x1 ?? GW - 8; }
+    if (o.t === 'fluff') { r.sx = o.x; r.sy = o.y; r.vx = 0; r.vy = 0; r.pop = 0; r.land = false; r.stick = true; r.still = 0; }
+    if (o.t === 'mill') { r.spin = 0; r.total = 0; r.ang = 0; r.open = false; }
+    if (o.t === 'fire' || o.t === 'cold') r.pr = 1.9;
+    if (o.t === 'mirror') r.a = o.a || 0;
+    return r;
+  });
+  const of = t => w.objs.filter(o => o.t === t);
+  w.balls = of('ball'); w.levers = of('lever'); w.clouds = of('cloud'); w.fluffs = of('fluff'); w.mills = of('mill'); w.thorns = of('thorn');
+  w.camps = of('camp'); w.heaters = w.objs.filter(o => o.t === 'fire' || o.t === 'cold'); w.solids = w.objs.filter(o => o.pr);
+  w.catcher = w.clouds.find(c => c.catch) || null;
+  w.sun = w.objs.find(o => o.t === 'sun') || def.sun || null;
+  w.thermo = frozen > 0 || w.heaters.length > 0 || !!def.cold || !!w.sun;
+  if (w.thermo) { w.T = new Float32Array(GW * GH); w.T2 = new Float32Array(GW * GH); w.melt = new Float32Array(GW * GH); }
+  // 按六边形排列放水滴（固定的小抖动，保证每次一模一样）
+  const S = SIM.SPACE, rowH = S * 0.866;
+  let k = 0;
+  for (const [bx, by, bw, bh] of def.water || []) {
+    let row = 0;
+    for (let y = by + rowH * .5; y < by + bh; y += rowH, row++) {
+      for (let x = bx + S * .5 + (row & 1 ? S * .5 : 0); x < bx + bw; x += S) {
+        const cx = Math.floor(x), cy = Math.floor(y);
+        if (cx < 0 || cy < 0 || cx >= GW || cy >= GH || grid[cy * GW + cx] !== EMPTY || w.n >= M) continue;
+        const j = (k++ * 2654435761 >>> 0) / 4294967296 - .5;
+        addP(w, x + j * .08, y);
+      }
+    }
+  }
+  w.total = w.n;
+  return w;
+}
+function addP(w, x, y, vx = 0, vy = 0) {
+  if (w.n >= SIM.MAXP) return false;
+  const i = w.n++; w.x[i] = w.ox[i] = w.rx[i] = x; w.y[i] = w.oy[i] = w.ry[i] = y; w.vx[i] = vx; w.vy[i] = vy; return true;
+}
+function cellAt(w, x, y) { const cx = Math.floor(x), cy = Math.floor(y); if (cx < 0 || cy < 0 || cx >= GW || cy >= GH) return ROCK; return w.grid[cy * GW + cx]; }
+function solid(g, x, y) { const cx = Math.floor(x), cy = Math.floor(y); if (cx < 0 || cy < 0 || cx >= GW || cy >= GH) return true; return g[cy * GW + cx] !== EMPTY; }
+const hp = (w, i, salt) => (((w.step + salt) * 7919 + i * 104729) >>> 0) % 1000 / 1000;   // 固定的“随机数”
+
+const BS = SIM.HR, BW = Math.ceil(GW / BS) + 3, BH = Math.ceil(GH / BS) + 3;
+const bHead = new Int32Array(BW * BH), bNext = new Int32Array(SIM.MAXP);
+const nbJ = new Int32Array(512), nbQ = new Float32Array(512), nbX = new Float32Array(512), nbY = new Float32Array(512);
+function binOf(v, max) { let b = Math.floor(v / BS) + 1; return b < 0 ? 0 : b > max ? max : b; }
+// 双密度松弛（Clavet 2005）：离得太近就推开，稍远一点轻轻拉拢，水就会像水一样聚成一团
+function relax(w) {
+  const X = w.x, Y = w.y, n = w.n, H = SIM.HR, H2 = H * H, K = SIM.K, KN = SIM.KN, R0 = SIM.RHO0;
+  bHead.fill(-1);
+  for (let i = 0; i < n; i++) { const b = binOf(Y[i], BH - 1) * BW + binOf(X[i], BW - 1); bNext[i] = bHead[b]; bHead[b] = i; }
+  for (let i = 0; i < n; i++) {
+    const xi = X[i], yi = Y[i], bx = binOf(xi, BW - 1), by = binOf(yi, BH - 1);
+    let rho = 0, rhoN = 0, m = 0;
+    for (let oy = -1; oy <= 1; oy++) {
+      const yy = by + oy; if (yy < 0 || yy >= BH) continue;
+      for (let ox = -1; ox <= 1; ox++) {
+        const xx = bx + ox; if (xx < 0 || xx >= BW) continue;
+        for (let j = bHead[yy * BW + xx]; j !== -1; j = bNext[j]) {
+          if (j === i) continue;
+          const dx = X[j] - xi, dy = Y[j] - yi, d2 = dx * dx + dy * dy;
+          if (d2 >= H2) continue;
+          const r = Math.sqrt(d2), q = 1 - r / H;
+          rho += q * q; rhoN += q * q * q;
+          if (m < 512) {
+            nbJ[m] = j; nbQ[m] = q;
+            if (r > 1e-4) { nbX[m] = dx / r; nbY[m] = dy / r; } else { const a = (i * 7 + j * 13) % 6.283; nbX[m] = Math.cos(a); nbY[m] = Math.sin(a); }
+            m++;
+          }
+        }
+      }
+    }
+    const P = rho > R0 ? K * (rho - R0) : K * SIM.COH * (rho - R0), PN = KN * rhoN;
+    let dxi = 0, dyi = 0;
+    for (let k = 0; k < m; k++) {
+      const q = nbQ[k], D = (P * q + PN * q * q) * .5, j = nbJ[k];
+      X[j] += D * nbX[k]; Y[j] += D * nbY[k]; dxi -= D * nbX[k]; dyi -= D * nbY[k];
+    }
+    X[i] += dxi; Y[i] += dyi;
+  }
+}
+function collide(w, i) {
+  const g = w.grid, OX = w.ox[i], OY = w.oy[i];
+  let X = w.x[i], Y = w.y[i];
+  const dx = X - OX, dy = Y - OY, d2 = dx * dx + dy * dy;
+  if (d2 > .81) { const s = .9 / Math.sqrt(d2); X = OX + dx * s; Y = OY + dy * s; }   // 一步最多走 0.9 格，不会穿墙
+  if (solid(g, X, Y)) {
+    if (!solid(g, X, OY)) { Y = Y > OY ? Math.floor(Y) - .001 : Math.floor(Y) + 1.001; X = OX + (X - OX) * SIM.FRIC; }
+    else if (!solid(g, OX, Y)) { X = X > OX ? Math.floor(X) - .001 : Math.floor(X) + 1.001; }
+    else { X = OX; Y = OY; }
+    if (solid(g, X, Y)) {
+      X = OX; Y = OY;
+      if (solid(g, X, Y)) {             // 被埋住了（很少见）：挪到旁边最近的空格
+        const cx = Math.floor(X), cy = Math.floor(Y); let best = 1e9, bx = X, by = Y;
+        for (let oy = -2; oy <= 2; oy++) for (let ox = -2; ox <= 2; ox++) {
+          if (solid(g, cx + ox + .5, cy + oy + .5)) continue;
+          const d = ox * ox + oy * oy; if (d < best) { best = d; bx = cx + ox + .5; by = cy + oy + .5; }
+        }
+        X = bx; Y = by;
+      }
+    }
+  }
+  w.x[i] = X; w.y[i] = Y;
+}
+// 火石、冰石、球是圆的，水滴进不去
+function pushOut(w) {
+  const X = w.x, Y = w.y, n = w.n;
+  for (const o of w.solids) {
+    const R = o.pr, R2 = R * R, ox = o.x, oy = o.y;
+    for (let i = 0; i < n; i++) {
+      const dx = X[i] - ox, dy = Y[i] - oy, d2 = dx * dx + dy * dy;
+      if (d2 >= R2) continue;
+      const d = Math.sqrt(d2);
+      if (d < 1e-4) { Y[i] = oy - R; continue; }
+      X[i] = ox + dx / d * R; Y[i] = oy + dy / d * R;
+    }
+  }
+}
+function killP(w, i) {
+  const l = --w.n;
+  if (i !== l) { w.x[i] = w.x[l]; w.y[i] = w.y[l]; w.vx[i] = w.vx[l]; w.vy[i] = w.vy[l]; w.ox[i] = w.ox[l]; w.oy[i] = w.oy[l]; w.rx[i] = w.rx[l]; w.ry[i] = w.ry[l]; }
+}
+// 沙子吸水：碰到的那一格吸饱了，水就渗到连着的沙子里（最多找 SAND_SEARCH 格）
+const sQ = new Int32Array(256), sMark = new Uint32Array(GW * GH); let sStamp = 0;
+function soak(w, c0) {
+  const g = w.grid; sStamp++; let h = 0, t = 0; sQ[t++] = c0; sMark[c0] = sStamp;
+  while (h < t) {
+    const c = sQ[h++];
+    if (w.wet[c] < SIM.SAND_CAP) { w.wet[c]++; return c; }
+    if (t > SIM.SAND_SEARCH) continue;
+    for (const d of [GW, -1, 1, -GW]) {
+      const n = c + d; if (n < 0 || n >= GW * GH || g[n] !== SAND || sMark[n] === sStamp) continue;
+      sMark[n] = sStamp; sQ[t++] = n;
+    }
+  }
+  return -1;
+}
+function absorb(w) {
+  const s = w.seed, SR2 = SIM.SEED_R * SIM.SEED_R, BR2 = SIM.BUG_R * SIM.BUG_R, g = w.grid, canDrink = s.warm >= SIM.WARM_T, drains = w.def.drain;
+  let drank = 0;
+  for (let i = w.n - 1; i >= 0; i--) {
+    const X = w.x[i], Y = w.y[i];
+    let dx = X - s.x, dy = Y - s.y;
+    if (canDrink && dx * dx + dy * dy < SR2 && drank < SIM.SEED_RATE) { drank++; s.got++; killP(w, i); continue; }
+    for (const b of w.bugs) {
+      if (b.got) continue;
+      dx = X - b.x; dy = Y - b.y;
+      if (dx * dx + dy * dy < BR2 && ++b.hit >= SIM.BUG_HITS) { b.got = true; w.ev.push({ t: 'bug', b }); }
+    }
+    if (drains) { let gone = false; for (const [bx, by, bw, bh] of drains) if (X >= bx && X < bx + bw && Y >= by && Y < by + bh) { gone = true; break; } if (gone) { w.lost++; killP(w, i); continue; } }
+    const cx = Math.floor(X), cy = Math.floor(Y);
+    if (cx < 1 || cy < 1 || cx >= GW - 1 || cy >= GH - 1) continue;
+    const c = cy * GW + cx;
+    if (w.def.soak && g[c + GW] === DIRT && hp(w, i, 41) < SIM.SOAK_RATE) { w.lost++; killP(w, i); continue; }   // 雨水渗进泥土里
+    if (g[c + GW] !== SAND && g[c - 1] !== SAND && g[c + 1] !== SAND) continue;
+    if (((w.step * 7919 + i * 104729) >>> 0) % 1000 >= SIM.SAND_RATE * 1000) continue;   // 慢慢渗，不是一下子吸光
+    let hit = -1;
+    if (g[c + GW] === SAND) hit = soak(w, c + GW);
+    if (hit < 0 && g[c - 1] === SAND) hit = soak(w, c - 1);
+    if (hit < 0 && g[c + 1] === SAND) hit = soak(w, c + 1);
+    if (hit >= 0) { w.lost++; killP(w, i); w.ev.push({ t: 'sand', c: hit }); }
+  }
+  w.drank = drank;
+}
+function viscosity(w, dt) {   // XSPH：让挨着的水滴速度相近，水面就不会一直抖
+  const X = w.x, Y = w.y, VX = w.vx, VY = w.vy, n = w.n, H = SIM.HR, H2 = H * H, C = SIM.VISC;
+  if (!C) return;
+  for (let i = 0; i < n; i++) {
+    const xi = X[i], yi = Y[i], bx = binOf(xi, BW - 1), by = binOf(yi, BH - 1);
+    let sx = 0, sy = 0, sw = 0;
+    for (let oy = -1; oy <= 1; oy++) {
+      const yy = by + oy; if (yy < 0 || yy >= BH) continue;
+      for (let ox = -1; ox <= 1; ox++) {
+        const xx = bx + ox; if (xx < 0 || xx >= BW) continue;
+        for (let j = bHead[yy * BW + xx]; j !== -1; j = bNext[j]) {
+          if (j === i) continue;
+          const dx = X[j] - xi, dy = Y[j] - yi, d2 = dx * dx + dy * dy; if (d2 >= H2) continue;
+          const q = 1 - Math.sqrt(d2) / H; sx += (VX[j] - VX[i]) * q; sy += (VY[j] - VY[i]) * q; sw += q;
+        }
+      }
+    }
+    if (sw > 0) { const k = C / Math.max(1, sw); TX[i] = VX[i] + sx * k; TY[i] = VY[i] + sy * k; } else { TX[i] = VX[i]; TY[i] = VY[i]; }
+  }
+  VX.set(TX.subarray(0, n)); VY.set(TY.subarray(0, n));
+}
+const TX = new Float32Array(SIM.MAXP), TY = new Float32Array(SIM.MAXP);
+
+// ---------- 冷和热 ----------
+function stampT(w, x, y, r, v) {
+  const T = w.T, r2 = r * r;
+  for (let cy = Math.max(1, Math.floor(y - r)); cy <= Math.min(GH - 2, Math.ceil(y + r)); cy++)
+    for (let cx = Math.max(1, Math.floor(x - r)); cx <= Math.min(GW - 2, Math.ceil(x + r)); cx++) {
+      const dx = cx + .5 - x, dy = cy + .5 - y; if (dx * dx + dy * dy < r2 && w.grid[cy * GW + cx] !== ROCK) T[cy * GW + cx] = v;
+    }
+}
+function meltCell(w, c) {
+  const g = w.grid, n = w.q[c], x = c % GW, y = Math.floor(c / GW);
+  g[c] = EMPTY; w.melt[c] = 0; w.q[c] = 0; w.frozen -= n; w.iceDirty = true;
+  for (let k = 0; k < n; k++) addP(w, x + .3 + k * .4, y + .35 + (k & 1) * .3);
+  w.ev.push({ t: 'melt', x: x + .5, y: y + .5 });
+}
+function thermo(w) {
+  const g = w.grid, D = SIM.TD, K = 1 - SIM.TDECAY;
+  for (const o of w.heaters) stampT(w, o.x, o.y, SIM.SRC_R, o.t === 'fire' ? 1 : -1);
+  const T = w.T, T2 = w.T2;
+  for (let y = 1; y < GH - 1; y++) for (let x = 1, c = y * GW + 1; x < GW - 1; x++, c++) {
+    if (g[c] === ROCK) { T2[c] = 0; continue; }
+    const t = T[c]; T2[c] = (t + D * ((T[c - 1] + T[c + 1] + T[c - GW] + T[c + GW]) * .25 - t)) * K;
+  }
+  w.T = T2; w.T2 = T;
+  const Tn = w.T;
+  if (w.frozen > 0) for (let c = GW; c < GW * (GH - 1); c++) {
+    const k = g[c]; if (k !== ICE && k !== SNOW) continue;
+    const t = Tn[c]; if (t > .02) { w.melt[c] += t; Tn[c] = t * (1 - SIM.ICE_SINK); }
+    if (w.melt[c] >= (k === ICE ? SIM.ICE_T : SIM.SNOW_T)) meltCell(w, c);
+  }
+  const s = w.seed;
+  if (s.warm < SIM.WARM_T) {
+    const t = Tn[Math.floor(s.y) * GW + Math.floor(s.x)];
+    if (t > .15 || w.lit) { s.warm++; if (s.warm >= SIM.WARM_T) w.ev.push({ t: 'warm' }); }
+  }
+  for (let i = w.n - 1; i >= 0; i--) {
+    const cx = Math.floor(w.x[i]), cy = Math.floor(w.y[i]); if (cx < 1 || cy < 1 || cx >= GW - 1 || cy >= GH - 1) continue;
+    const c = cy * GW + cx, t = Tn[c];
+    if (t > SIM.EVAP_T && hp(w, i, 11) < SIM.EVAP) {
+      w.ev.push({ t: 'steam', x: w.x[i], y: w.y[i] });
+      if (w.catcher) w.steam.push(w.step + SIM.STEAM_DELAY); else w.lost++;
+      killP(w, i);
+    } else if (t < SIM.FREEZE_T && g[c] === EMPTY && hp(w, i, 23) < SIM.FREEZE) {
+      g[c] = ICE; w.q[c] = 1; w.frozen++; w.melt[c] = 0; w.iceDirty = true;
+      w.ev.push({ t: 'freeze', x: cx + .5, y: cy + .5 }); killP(w, i);
+    }
+  }
+}
+
+// ---------- 光：从太阳射出一条光线，碰到镜子就反射，碰到三棱镜就分成彩虹 ----------
+const RAINBOW = ['#ff5a5a', '#ffa53c', '#ffe14a', '#5fd35a', '#4fa8ff', '#9b6bff'];
+function rayHit(ox, oy, dx, dy, o) {   // 光线和物件：返回距离 t（没碰到是 Infinity）
+  if (o.t === 'mirror') {
+    const a = o.a * Math.PI / 180, mx = Math.cos(a) * o.len / 2, my = Math.sin(a) * o.len / 2;
+    const ax = o.x - mx, ay = o.y - my, ex = 2 * mx, ey = 2 * my, den = dx * ey - dy * ex;
+    if (Math.abs(den) < 1e-9) return Infinity;
+    const t = ((ax - ox) * ey - (ay - oy) * ex) / den, u = ((ax - ox) * dy - (ay - oy) * dx) / den;
+    return t > 1e-3 && u >= 0 && u <= 1 ? t : Infinity;
+  }
+  let r = o.r || 2, sy = 1;
+  if (o.t === 'cloud') { r = o.w / 2; sy = r / 2.4; }
+  if (o.t === 'prism') r = 2.2;
+  if (o.t === 'fire' || o.t === 'cold' || o.t === 'sun') return Infinity;
+  if (!(o.t === 'block' || o.t === 'cloud' || o.t === 'ball' || o.t === 'prism')) return Infinity;
+  const px = ox - o.x, py = (oy - o.y) * sy, qx = dx, qy = dy * sy;
+  const A = qx * qx + qy * qy, B = 2 * (px * qx + py * qy), C = px * px + py * py - r * r, disc = B * B - 4 * A * C;
+  if (disc < 0) return Infinity;
+  const sq = Math.sqrt(disc), t1 = (-B - sq) / (2 * A), t2 = (-B + sq) / (2 * A);
+  return t1 > 1e-3 ? t1 : t2 > 1e-3 && o.t !== 'prism' ? 1e-3 : Infinity;
+}
+function light(w) {
+  const sun = w.sun, rays = w.rays = [], g = w.grid, surf = w.surf;
+  if (sun.aim) sun.a = Math.atan2(sun.aim[1] - sun.y, sun.aim[0] - sun.x) * 180 / Math.PI;
+  const px = w.seed.x, py0 = surf - .5, py1 = surf - SIM.PLANT_H;
+  let lit = false;
+  const sdx = Math.cos(sun.a * Math.PI / 180), sdy = Math.sin(sun.a * Math.PI / 180), q = [];
+  const nb = sun.w ? Math.ceil(sun.w / .8) + 1 : 1;   // 宽宽的一束阳光 = 几条平行的光线
+  for (let k = 0; k < nb; k++) { const o = nb > 1 ? (k / (nb - 1) - .5) * sun.w : 0; q.push([sun.x - sdy * o, sun.y + sdx * o, sdx, sdy, 0, -1]); }
+  const heated = new Set();
+  while (q.length && rays.length < 40) {
+    const [ox, oy, dx, dy, depth, col] = q.shift();
+    let tObj = Infinity, hitO = null;
+    for (const o of w.objs) { const t = rayHit(ox, oy, dx, dy, o); if (t < tObj) { tObj = t; hitO = o; } }
+    // 一小步一小步往前走，碰到泥土石头就停
+    let t = 0, end = Math.min(tObj, 260), stop = false;
+    const STEP = .25;
+    while (t < end) {
+      const nt = Math.min(end, t + STEP), x = ox + dx * nt, y = oy + dy * nt;
+      if (x < -2 || x > GW + 2 || y > GH + 1 || y < -30) { t = nt; stop = true; break; }
+      const k = cellAt(w, x, y);
+      if (y >= 0 && k !== EMPTY) {
+        const c = Math.floor(y) * GW + Math.floor(x);
+        if (k === ICE) { if (w.melt && !heated.has(c)) { heated.add(c); w.melt[c] += SIM.LIGHT_HEAT; if (w.T[c] < .5) w.T[c] += .2; } }
+        else { if (k === SNOW && w.melt) w.melt[c] += SIM.LIGHT_HEAT * 1.5; t = nt; stop = true; break; }
+      }
+      t = nt;
+    }
+    if (t >= 260) stop = true;
+    const ex = ox + dx * t, ey = oy + dy * t;
+    rays.push([ox, oy, ex, ey, col]);
+    // 照到芽芽、小瓢虫了吗
+    for (let k = 0; k <= 6; k++) { const yy = py0 + (py1 - py0) * k / 6; if (distSeg(px, yy, ox, oy, ex, ey) < SIM.LIGHT_R) { lit = true; break; } }
+    for (const b of w.bugs) if (!b.got && distSeg(b.x, b.y, ox, oy, ex, ey) < 1.9 && ++b.lit >= SIM.BUG_LIT) { b.got = true; w.ev.push({ t: 'bug', b }); }
+    if (stop || !hitO || depth > 8) continue;
+    if (hitO.t === 'mirror') {
+      const a = hitO.a * Math.PI / 180, mx = Math.cos(a), my = Math.sin(a), dm = dx * mx + dy * my;
+      q.push([ex, ey, 2 * dm * mx - dx, 2 * dm * my - dy, depth + 1, col]);
+    } else if (hitO.t === 'prism' && col < 0) {
+      const base = Math.atan2(dy, dx) + (hitO.bend ?? .5);
+      RAINBOW.forEach((_, i) => { const a = base + (i - 2.5) * .07; q.push([hitO.x + Math.cos(a) * 2.3, hitO.y + Math.sin(a) * 2.3, Math.cos(a), Math.sin(a), depth + 1, i]); });
+      rays.push([ex, ey, hitO.x, hitO.y, -1]);
+    }
+  }
+  w.lit = lit;
+  if (lit) w.lightGot++;
+}
+
+// ---------- 风、云、蒲公英、风车 ----------
+function gustAt(w, x, y, R) {   // 这里的风：返回 [fx, fy, 强度]
+  let fx = 0, fy = 0, s = 0, pw = 0;
+  for (const g of w.gusts) {
+    const dx = x - g.x, dy = y - g.y, d = Math.hypot(dx, dy); if (d >= R) continue;
+    const k = (1 - d / R) * (g.life / SIM.GUST_LIFE), v2 = g.dx * g.dx + g.dy * g.dy; fx += g.dx * k; fy += g.dy * k; s += Math.sqrt(v2) * k; pw += v2 * k;
+  }
+  return [fx, fy, s, pw];
+}
+function fluffStep(w, f) {
+  if (w.fluffDone) return;
+  if (f.pop > 0) { if (--f.pop === 0) { f.x = f.sx; f.y = f.sy; f.vx = f.vy = 0; f.land = false; f.stick = true; } return; }
+  if (f.stick) {   // 还长在蒲公英上：风够大才会飞走
+    const [gx, gy, gs] = gustAt(w, f.x, f.y, SIM.GUST_R);
+    const hot = w.camps.some(c => Math.abs(f.x - c.x) < (c.w || 3) && f.y < c.y + 1 && f.y > c.y - (c.h || 40));
+    if (gs < .6 && !hot) return;
+    f.stick = false; f.vx = gx * SIM.GUST_PUSH; f.vy = gy * SIM.GUST_PUSH; w.ev.push({ t: 'fly' }); return;
+  }
+  f.vy += SIM.FLUFF_G;
+  for (const c of w.camps) if (Math.abs(f.x - c.x) < (c.w || 3) && f.y < c.y && f.y > c.y - (c.h || 40)) f.vy -= SIM.UPDRAFT * (1 - (c.y - f.y) / (c.h || 40) * .5);
+  const [gx, gy, gs] = gustAt(w, f.x, f.y, SIM.GUST_R);
+  f.vx += gx * SIM.GUST_PUSH; f.vy += gy * SIM.GUST_PUSH;
+  if (f.land && gs > .6) f.vy -= SIM.FLUFF_LIFT;   // 落在地上的种子，被风一吹又跳起来
+  f.vx *= 1 - SIM.FLUFF_DRAG; f.vy *= 1 - SIM.FLUFF_DRAG;
+  const sp = Math.hypot(f.vx, f.vy); if (sp > SIM.FLUFF_VMAX) { f.vx *= SIM.FLUFF_VMAX / sp; f.vy *= SIM.FLUFF_VMAX / sp; }
+  const g = w.grid;
+  let nx = f.x + f.vx; if (nx < 1 || nx > GW - 1 || solid(g, nx, f.y)) { f.vx *= -.3; nx = f.x; } f.x = nx;
+  let ny = f.y + f.vy; f.land = false;
+  if (ny < -25) { ny = -25; f.vy = 0; }
+  if (solid(g, f.x, ny + .6)) { if (f.vy > 0) { f.land = true; f.vx *= .7; } f.vy = 0; ny = f.y; }
+  f.y = ny;
+  // 落在地上一动不动太久（比如卡在墙角）：种子飘回蒲公英上，可以重新吹
+  if (f.land && Math.abs(f.vx) < .02) { if (++f.still > SIM.FLUFF_HOME) { f.still = 0; f.pop = 30; w.ev.push({ t: 'home', x: f.x, y: f.y }); return; } } else f.still = 0;
+  for (const t of w.thorns) if (Math.hypot(f.x - t.x, f.y - t.y) < (t.r || 2.5)) { f.pop = 50; w.ev.push({ t: 'thorn', x: f.x, y: f.y }); return; }
+  for (const b of w.bugs) if (!b.got && Math.hypot(f.x - b.x, f.y - b.y) < SIM.BUG_R) { b.got = true; w.ev.push({ t: 'bug', b }); }
+  const tg = w.def.target;
+  if (tg && f.land && Math.abs(f.x - tg[0]) < tg[2] && Math.abs(f.y - tg[1]) < 4) { w.fluffDone = true; w.ev.push({ t: 'plant' }); }
+}
+function objStep(w) {
+  for (const g of w.gusts) { g.x += g.dx * .3; g.y += g.dy * .3; g.life--; }
+  if (w.gusts.length) w.gusts = w.gusts.filter(g => g.life > 0);
+  for (const f of w.fluffs) fluffStep(w, f);
+  for (const c of w.clouds) {
+    const [gx, , s] = gustAt(w, c.x, c.y, SIM.GUST_R + c.w * .4);
+    if (s) c.vx += gx * SIM.CLOUD_PUSH;
+    c.vx *= 1 - SIM.CLOUD_DRAG; c.x += c.vx;
+    if (c.x < c.x0) { c.x = c.x0; c.vx = 0; } if (c.x > c.x1) { c.x = c.x1; c.vx = 0; }
+    if (c.store > 0 && w.step >= (c.delay || 0) && w.step % SIM.RAIN_EVERY === 0) {
+      const rx = c.x + (hp(w, c.k, 5) - .5) * c.w * .7, ry = c.y + 2.2;
+      if (!solid(w.grid, rx, ry) && addP(w, rx, ry, 0, .15)) c.store--;
+    }
+  }
+  if (w.steam.length && w.catcher) while (w.steam.length && w.steam[0] <= w.step) { w.steam.shift(); w.catcher.store++; }
+  for (const m of w.mills) {
+    let s = 0;
+    if (m.kind === 'water') {
+      const R2 = m.r * m.r;
+      for (let i = 0; i < w.n; i++) { const dx = w.x[i] - m.x, dy = w.y[i] - m.y; if (dx * dx + dy * dy < R2) s += Math.hypot(w.x[i] - w.rx[i], w.y[i] - w.ry[i]); }
+      s *= .25;
+    } else s = gustAt(w, m.x, m.y, m.r + SIM.GUST_R)[3] * .12;   // 风的力气和风速的平方成正比
+    m.spin = m.spin * .96 + s * .04; m.ang += m.spin * .25; m.total += s;
+    if (m.pump && m.spin > .15) {   // 风车把井里的水抽上来
+      m.pacc = (m.pacc || 0) + Math.min(1.5, m.spin * .6);
+      const [sx, sy, sw, sh] = m.pump.src;
+      for (let i = w.n - 1; i >= 0 && m.pacc >= 1; i--) if (w.x[i] >= sx && w.x[i] < sx + sw && w.y[i] >= sy && w.y[i] < sy + sh) {
+        m.pacc--; const ox = m.pump.out[0] + (hp(w, i, 3) - .5) * .8, oy = m.pump.out[1];
+        w.x[i] = w.ox[i] = w.rx[i] = ox; w.y[i] = w.oy[i] = w.ry[i] = oy; w.vx[i] = m.pump.v || .3; w.vy[i] = 0;
+      }
+      m.pacc = Math.min(m.pacc, 2);
+    }
+    if (!m.open && m.need && (m.burst ? m.spin >= m.need : m.total >= m.need)) { m.open = true; if (m.gate != null) popWood(w, m.gate); w.ev.push({ t: 'mill', m }); }
+  }
+  for (const b of w.balls) ballStep(w, b);
+  for (let i = 0; i < w.balls.length; i++) for (let j = i + 1; j < w.balls.length; j++) ballPair(w.balls[i], w.balls[j]);
+  for (const L of w.levers) leverStep(w, L);
+}
+
+// ---------- 球、绳子、跷跷板 ----------
+function circleHits(w, b) {
+  for (let k = 0; k < 24; k++) { const a = k / 24 * 6.2832; if (cellAt(w, b.x + Math.cos(a) * b.r, b.y + Math.sin(a) * b.r) !== EMPTY) return true; }
+  return cellAt(w, b.x, b.y) !== EMPTY;
+}
+function ballGrid(w, b) {
+  let nx = 0, ny = 0, hit = 0, wk = -1;
+  for (let k = 0; k < 24; k++) {
+    const a = k / 24 * 6.2832, cx = Math.cos(a), cy = Math.sin(a), px = b.x + cx * b.r, py = b.y + cy * b.r, c = cellAt(w, px, py);
+    if (c !== EMPTY) { nx -= cx; ny -= cy; hit++; if (c === WOOD) wk = w.wmap[Math.floor(py) * GW + Math.floor(px)]; }
+  }
+  if (!hit) return;
+  const l = Math.hypot(nx, ny); if (l < 1e-6) { nx = 0; ny = -1; } else { nx /= l; ny /= l; }
+  const vn = b.vx * nx + b.vy * ny;
+  if (wk >= 0) {
+    const wd = w.wood[wk];
+    if (wd.f === 'p' || (wd.f === 'h' && -vn * b.m >= SIM.HIT_P)) { popWood(w, wk); w.ev.push({ t: 'smash', k: wk }); return; }
+  }
+  for (let it = 0; it < 14 && circleHits(w, b); it++) { b.x += nx * .1; b.y += ny * .1; }
+  if (vn < 0) {
+    if (-vn > .12) w.ev.push({ t: 'thud', b, s: -vn });
+    b.vx -= (1 + SIM.BALL_E) * vn * nx; b.vy -= (1 + SIM.BALL_E) * vn * ny;
+    b.vx *= .985; b.vy *= .985;
+  }
+}
+function ballStep(w, b) {
+  // 水的浮力：数一数球边上有多少水滴
+  let cnt = 0; const R1 = b.r + 1.2, R12 = R1 * R1;
+  for (let i = 0; i < w.n; i++) { const dx = w.x[i] - b.x, dy = w.y[i] - b.y; if (dx * dx + dy * dy < R12) cnt++; }
+  const f = Math.min(1, cnt / (Math.PI * (R12 - b.r * b.r) * SIM.RHO_N * .8));
+  b.wet = f;
+  b.vy += SIM.BALL_G * (1 - f / b.dens);
+  if (f > 0) { const d = 1 - .06 * f; b.vx *= d; b.vy *= d; }
+  const sp = Math.hypot(b.vx, b.vy); if (sp > 1.6) { b.vx *= 1.6 / sp; b.vy *= 1.6 / sp; }
+  const ns = Math.max(1, Math.ceil(sp / .3));
+  for (let s = 0; s < ns; s++) {
+    b.x += b.vx / ns; b.y += b.vy / ns;
+    if (b.rope) {
+      const dx = b.x - b.rope[0], dy = b.y - b.rope[1], d = Math.hypot(dx, dy);
+      if (d > b.len) { const nx = dx / d, ny = dy / d; b.x = b.rope[0] + nx * b.len; b.y = b.rope[1] + ny * b.len; const vn = b.vx * nx + b.vy * ny; if (vn > 0) { b.vx -= vn * nx; b.vy -= vn * ny; } }
+    }
+    ballGrid(w, b);
+  }
+  for (const bg of w.bugs) if (!bg.got && Math.hypot(bg.x - b.x, bg.y - b.y) < b.r + 1.6) { bg.got = true; w.ev.push({ t: 'bug', b: bg }); }
+}
+function ballPair(a, b) {
+  const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy), R = a.r + b.r;
+  if (d >= R || d < 1e-6) return;
+  const nx = dx / d, ny = dy / d, pen = R - d, ia = 1 / a.m, ib = 1 / b.m, s = pen / (ia + ib);
+  a.x -= nx * s * ia; a.y -= ny * s * ia; b.x += nx * s * ib; b.y += ny * s * ib;
+  const vn = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny; if (vn >= 0) return;
+  const j = -(1 + SIM.BALL_E) * vn / (ia + ib);
+  a.vx -= j * ia * nx; a.vy -= j * ia * ny; b.vx += j * ib * nx; b.vy += j * ib * ny;
+}
+function leverStep(w, L) {
+  const T = .6;   // 木板半厚
+  for (const b of w.balls) {
+    const c = Math.cos(L.a), s = Math.sin(L.a);
+    const ax = L.x - c * L.L, ay = L.y - s * L.L;
+    let u = ((b.x - ax) * c + (b.y - ay) * s); u = Math.max(0, Math.min(2 * L.L, u));
+    const cx = ax + c * u, cy = ay + s * u, dx = b.x - cx, dy = b.y - cy, d = Math.hypot(dx, dy);
+    if (d >= b.r + T || d < 1e-6) continue;
+    const nx = dx / d, ny = dy / d;
+    b.x = cx + nx * (b.r + T); b.y = cy + ny * (b.r + T);
+    const rx = cx - L.x, ry = cy - L.y, vpx = -L.w * ry, vpy = L.w * rx;
+    const vn = (b.vx - vpx) * nx + (b.vy - vpy) * ny;
+    if (vn >= 0) continue;
+    const rn = rx * ny - ry * nx, j = -(1 + .1) * vn / (1 / b.m + rn * rn / L.I);
+    b.vx += j * nx / b.m; b.vy += j * ny / b.m; L.w -= j * rn / L.I;
+  }
+  L.w *= .995; L.a += L.w;
+  for (const e of [1, -1]) {   // 木板的头碰到木塞就顶开
+    const ex = L.x + Math.cos(L.a) * L.L * e, ey = L.y + Math.sin(L.a) * L.L * e;
+    for (const [ox, oy] of [[0, -1.1], [0, 1.1], [-1.1, 0], [1.1, 0]]) {
+      const cx = Math.floor(ex + ox), cy = Math.floor(ey + oy); if (cx < 0 || cy < 0 || cx >= GW || cy >= GH) continue;
+      const wk = w.wmap[cy * GW + cx]; if (wk >= 0 && !w.wood[wk].gone && w.wood[wk].f === 'p') { popWood(w, wk); w.ev.push({ t: 'smash', k: wk }); }
+    }
+  }
+  if (Math.abs(L.a) > L.lim) {
+    const sgn = Math.sign(L.a), sp = Math.abs(L.w) * L.L;
+    if (sp > SIM.LEVER_HIT) for (const e of [1, -1]) {   // 木板的头撞到木头墙
+      const ex = L.x + Math.cos(L.a) * L.L * e, ey = L.y + Math.sin(L.a) * L.L * e;
+      for (let ox = -1.5; ox <= 1.5; ox += .75) for (let oy = -1.5; oy <= 1.5; oy += .75) {
+        const cxx = Math.floor(ex + ox), cyy = Math.floor(ey + oy); if (cxx < 0 || cyy < 0 || cxx >= GW || cyy >= GH) continue;
+        const wk = w.wmap[cyy * GW + cxx]; if (wk >= 0 && !w.wood[wk].gone && w.wood[wk].f === 'h') { popWood(w, wk); w.ev.push({ t: 'smash', k: wk }); }
+      }
+    }
+    L.a = sgn * L.lim; L.w = 0; w.ev.push({ t: 'clack', s: sp });
+  }
+}
+
+function stepWorld(w) {
+  const X = w.x, Y = w.y, VX = w.vx, VY = w.vy, OX = w.ox, OY = w.oy, SUB = SIM.SUB, dt = 1 / SUB, G = SIM.G * dt, VM = SIM.VMAX, VM2 = VM * VM;
+  const n = w.n;
+  w.rx.set(X.subarray(0, n)); w.ry.set(Y.subarray(0, n));
+  for (let s = 0; s < SUB; s++) {
+    for (let i = 0; i < n; i++) {
+      VY[i] += G;
+      const sp = VX[i] * VX[i] + VY[i] * VY[i];
+      if (sp > VM2) { const k = VM / Math.sqrt(sp); VX[i] *= k; VY[i] *= k; }
+      OX[i] = X[i]; OY[i] = Y[i]; X[i] += VX[i] * dt; Y[i] += VY[i] * dt;
+    }
+    relax(w);
+    if (w.solids.length) pushOut(w);
+    for (let i = 0; i < n; i++) collide(w, i);
+    const D = SIM.DAMP;
+    for (let i = 0; i < n; i++) { VX[i] = (X[i] - OX[i]) / dt * D; VY[i] = (Y[i] - OY[i]) / dt * D; }
+    viscosity(w, dt);
+  }
+  absorb(w);
+  if (w.sun) light(w);
+  if (w.thermo) thermo(w);
+  if (w.objs.length || w.gusts.length) objStep(w);
+  w.step++;
+}
+function digAt(w, x, y, r) {
+  let ch = 0; const g = w.grid, r2 = r * r;
+  const x0 = Math.max(0, Math.floor(x - r)), x1 = Math.min(GW - 1, Math.ceil(x + r)), y0 = Math.max(0, Math.floor(y - r)), y1 = Math.min(GH - 1, Math.ceil(y + r));
+  for (let cy = y0; cy <= y1; cy++) for (let cx = x0; cx <= x1; cx++) {
+    const dx = cx + .5 - x, dy = cy + .5 - y; if (dx * dx + dy * dy >= r2) continue;
+    const i = cy * GW + cx;
+    if (g[i] === DIRT || g[i] === SAND) { g[i] = EMPTY; w.wet[i] = 0; ch++; }
+    else if (g[i] === SNOW) { g[i] = EMPTY; w.frozen -= w.q[i]; w.q[i] = 0; w.iceDirty = true; ch++; }
+  }
+  return ch;
+}
+function popWood(w, k) {
+  const wd = w.wood[k]; if (!wd || wd.gone) return false; wd.gone = true;
+  const [bx, by, bw, bh] = wd.b;
+  for (let y = by; y < by + bh; y++) for (let x = bx; x < bx + bw; x++) if (w.grid[y * GW + x] === WOOD) { w.grid[y * GW + x] = EMPTY; w.wmap[y * GW + x] = -1; }
+  return true;
+}
+function projRail(o, x, y) {
+  if (!o.rail) return [o.x, o.y];
+  const [ax, ay, bx, by] = o.rail, dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy;
+  let t = l ? ((x - ax) * dx + (y - ay) * dy) / l : 0; t = Math.max(0, Math.min(1, t));
+  return [ax + dx * t, ay + dy * t];
+}
+// 一个动作：[步数, 种类, ...]  0 挖土 x y  1 拔木塞 k  2 拖动物件 k x y  3 转镜子 k 角度  4 吹风 x y dx dy  5 剪绳子 k
+function applyAction(w, e) {
+  switch (e[1]) {
+    case 0: return digAt(w, e[2], e[3], SIM.DIG_R);
+    case 1: return popWood(w, e[2]) ? 1 : 0;
+    case 2: { const o = w.objs[e[2]], [x, y] = projRail(o, e[3], e[4]); o.x = x; o.y = y; if (o.t === 'cloud') o.vx = 0; return 1; }
+    case 3: w.objs[e[2]].a = e[3]; return 1;
+    case 4: w.gusts.push({ x: e[2], y: e[3], dx: e[4], dy: e[5], life: SIM.GUST_LIFE }); if (w.gusts.length > 48) w.gusts.shift(); return 1;
+    case 5: { const b = w.objs[e[2]]; if (!b.rope) return 0; b.rope = null; w.ev.push({ t: 'cut', b }); return 1; }
+  }
+  return 0;
+}
+// 提示 → 动作（测试和“自动演示”都用它）。def.ht 是每一笔在第几步做
+function hintActions(def) {
+  const out = [], ht = def.ht || [];
+  def.hint.forEach((h, k) => {
+    let t = ht[k] || 0;
+    if (Array.isArray(h)) {
+      if (h.length === 1) {
+        const p = h[0];
+        (def.wood || []).forEach((b, j) => { if (p[0] > b[0] - 1.5 && p[0] < b[0] + b[2] + 1.5 && p[1] > b[1] - 1.5 && p[1] < b[1] + b[3] + 1.5) out.push([t, 1, j]); });
+        return;
+      }
+      for (let i = 0; i < h.length - 1; i++) {
+        const [ax, ay] = h[i], [bx, by] = h[i + 1], n = Math.ceil(Math.hypot(bx - ax, by - ay) / .6);
+        for (let s = 0; s <= n; s++) out.push([t, 0, ax + (bx - ax) * s / n, ay + (by - ay) * s / n]);
+      }
+    } else if (h.k === 'drag') {
+      const o = def.objs[h.o];
+      for (let s = 1; s <= 10; s++) out.push([t + s, 2, h.o, o.x + (h.to[0] - o.x) * s / 10, o.y + (h.to[1] - o.y) * s / 10]);
+    } else if (h.k === 'rot') out.push([t, 3, h.o, h.a]);
+    else if (h.k === 'cut') out.push([t, 5, h.o]);
+    else if (h.k === 'wind' && !h.rel) {
+      for (let r = 0; r < (h.n || 1); r++) {
+        const p = h.p, sp = h.s || 2.2;
+        for (let i = 0; i < p.length - 1; i++) {
+          const [ax, ay] = p[i], [bx, by] = p[i + 1], L = Math.hypot(bx - ax, by - ay), m = Math.ceil(L / sp);
+          for (let s = 0; s < m; s++) out.push([t++, 4, ax + (bx - ax) * s / m, ay + (by - ay) * s / m, (bx - ax) / L * sp, (by - ay) / L * sp]);
+        }
+        t += h.gap || 40;
+      }
+    }
+  });
+  return out.sort((a, b) => a[0] - b[0]);
+}
+// 跟着蒲公英吹的风（提示里 rel: true，坐标是相对蒲公英的）
+function windPath(h, f) { return h.rel && f ? h.p.map(([x, y]) => [f.x + x, f.y + y]) : h.p; }
+function relActions(w, h, t) {
+  const out = [], p = windPath(h, h.o != null ? w.objs[h.o] : w.fluffs[0]), sp = h.s || 2.2;
+  for (let i = 0; i < p.length - 1; i++) {
+    const [ax, ay] = p[i], [bx, by] = p[i + 1], L = Math.hypot(bx - ax, by - ay), m = Math.ceil(L / sp);
+    for (let s = 0; s < m; s++) out.push([t++, 4, ax + (bx - ax) * s / m, ay + (by - ay) * s / m, (bx - ax) / L * sp, (by - ay) / L * sp]);
+  }
+  return out;
+}
+function isWon(w) {
+  const d = w.def;
+  return (!d.need || w.seed.got >= d.need) && (!d.light || w.lightGot >= d.light) && (d.goal !== 'fluff' || w.fluffDone);
+}
+function waterLeft(w) {
+  let c = 0; for (const o of w.clouds) c += o.store;
+  return w.n + w.seed.got + w.frozen + c + w.steam.length;
+}
+// SIM-END
+
+// ===================== 关卡 =====================
+// 坐标是格子（120 × 84）。surf 是草地那一行（默认 14）。shapes 按顺序叠加；water 是放水的矩形；seed 是芽芽的根；bugs 是三只小瓢虫（第三个数是 1 表示在空中，不挖小洞）；
+// wood 是木头（第五个数：空 = 点一下拔掉，h = 撞得够重才断，p = 一碰就掉，g = 风车 / 水车打开的闸门）；objs 是物件；need 是要喝的水滴数，light 是要晒的太阳；
+// hint 是提示（数组 = 挖一笔，一个点 = 点一下；{k:'drag'|'rot'|'cut'|'wind'} 是拖、转、剪、吹），ht 是每一笔在第几步做（自动测试用）
+// LEVELS-BEGIN
+const LEVELS = [
+  { name: { zh: '第一铲', en: 'First Dig' }, f: 0,
+    shapes: [{ k: 'E', c: [[50, 25], [70, 25]], r: 5 }],
+    water: [[45, 21, 30, 10]], seed: [60, 70], bugs: [[60, 42], [60, 54], [70, 66]], need: 110,
+    hint: [[[60, 30], [60, 67]]],
+    know: { e: '💧', zh: '水总是往低处流。', en: 'Water always flows down.', w: ['water', '水'] } },
+  { name: { zh: '绕过大石头', en: 'Around the Rock' }, f: 1,
+    shapes: [{ k: 'E', c: [[17, 24], [33, 24]], r: 5 }, { k: 'R', c: [[30, 39], [110, 39]], r: 3 }],
+    water: [[12, 20, 26, 10]], seed: [86, 71], bugs: [[21, 46], [52, 60], [101, 52]], need: 110,
+    hint: [[[20, 29], [21, 52], [52, 60], [85, 69]]],
+    know: { e: '🪨', zh: '石头挡住了路，水会绕着走。', en: 'Water goes around rocks.', w: ['rock', '石头'] } },
+  { name: { zh: '平平的水面', en: 'Flat Water' }, f: 2,
+    shapes: [{ k: 'E', c: [[46, 24], [74, 24]], r: 5 }, { k: 'E', c: [[44, 48], [76, 48]], r: 3 }, { k: 'R', c: [[60, 50], [60, 53]], r: 2 }],
+    water: [[41, 20, 38, 10]], seed: [60, 72], bugs: [[43, 47], [77, 47], [67, 62]], need: 100,
+    hint: [[[48, 29], [48, 45]], [[71, 50], [62, 69]]],
+    know: { e: '🫙', zh: '水静下来以后，水面总是平平的。', en: 'Still water has a flat top.', w: ['pool', '水池'] } },
+  { name: { zh: '拔掉木塞', en: 'Pull the Plug' }, f: 3,
+    shapes: [{ k: 'E', c: [[15, 26], [29, 26]], r: 5 }, { k: 'E', c: [[44, 28], [66, 40]], r: 3 }],
+    wood: [[33, 20, 9, 12]],
+    water: [[10, 21, 23, 10]], seed: [66, 71], bugs: [[55, 34], [66, 54], [80, 63]], need: 110,
+    hint: [[[37, 26]], [[66, 42], [66, 68]]],
+    know: { e: '🍾', zh: '塞子拔掉，被挡住的水就流出来了。', en: 'Pull the plug and the water flows out.', w: ['plug', '塞子'] } },
+  { name: { zh: '汇成小河', en: 'Join the Drops' }, f: 4,
+    shapes: [{ k: 'E', c: [[14, 24], [26, 24]], r: 4 }, { k: 'E', c: [[94, 24], [106, 24]], r: 4 }],
+    water: [[9, 20, 22, 8], [89, 20, 22, 8]], seed: [60, 72], bugs: [[32, 46], [88, 46], [60, 60]], need: 220,
+    hint: [[[20, 28], [57, 69]], [[100, 28], [63, 69]]],
+    know: { e: '🏞️', zh: '小水滴汇在一起，就变成了小河。', en: 'Little drops join to make a river.', w: ['river', '小河'] } },
+  { name: { zh: '装满了会溢出来', en: 'Full to the Top' }, f: 5,
+    shapes: [{ k: 'E', c: [[15, 22], [29, 22]], r: 5 }, { k: 'R', b: [44, 33, 18, 21] }, { k: 'E', b: [47, 30, 12, 21] }, { k: 'E', b: [59, 30, 3, 11] }, { k: 'E', c: [[63, 39], [76, 44]], r: 2 }],
+    water: [[10, 17, 24, 10]], seed: [84, 72], bugs: [[50, 42], [74, 43.5], [90, 62]], need: 70,
+    hint: [[[30, 26], [50, 32]], [[77, 46], [84, 69]]],
+    know: { e: '🫗', zh: '杯子装满了，水就会溢出来。', en: 'When it is full, water spills over.', w: ['full', '满'] } },
+  { name: { zh: '连通的管子', en: 'Connected Pipes' }, f: 6,
+    shapes: [{ k: 'R', b: [0, 15, 86, 45] }, { k: 'D', c: [[30, 29], [41, 33]], r: 2.2 }, { k: 'E', c: [[12, 22], [30, 22]], r: 6 },
+      { k: 'E', b: [40, 30, 3, 20] }, { k: 'E', b: [40, 47, 26, 3] }, { k: 'E', b: [63, 36, 3, 14] }, { k: 'E', b: [63, 36, 23, 3] }],
+    water: [[6, 16, 30, 12]], seed: [100, 72], bugs: [[64.5, 41], [52, 48.5], [94, 54]], need: 70,
+    hint: [[[30, 28], [41, 33]], [[88, 38], [99, 69]]],
+    know: { e: '🔁', zh: '连在一起的管子里，两边的水面一样高。', en: 'In connected pipes, the water stays level.', w: ['pipe', '管子'] } },
+  { name: { zh: '会喝水的沙子', en: 'Thirsty Sand' }, f: 7,
+    shapes: [{ k: 'E', c: [[50, 23], [70, 23]], r: 5 }, { k: 'S', b: [0, 36, 120, 6] }, { k: 'S', c: [[28, 56], [44, 60]], r: 3 }],
+    water: [[45, 18, 30, 10]], seed: [60, 72], bugs: [[60, 32], [50, 50], [71, 63]], need: 120,
+    hint: [[[60, 28], [60, 69]]],
+    know: { e: '🏖️', zh: '沙子会把水吸进去，水就不见了。', en: 'Sand soaks up water.', w: ['sand', '沙子'] } },
+  { name: { zh: '哗啦啦的瀑布', en: 'Waterfall' }, f: 8,
+    shapes: [{ k: 'E', c: [[14, 22], [28, 22]], r: 5 }, { k: 'E', b: [66, 27, 24, 47] }, { k: 'R', c: [[66, 40], [77, 40]], r: 1.6 },
+      { k: 'R', c: [[90, 52], [79, 52]], r: 1.6 }, { k: 'R', c: [[70, 63], [82, 63]], r: 1.4 }],
+    water: [[9, 17, 24, 10]], seed: [78, 71], bugs: [[72, 37.5], [85, 49.5], [76, 60.5]], need: 120,
+    hint: [[[33, 24], [66, 30]]],
+    know: { e: '🌊', zh: '水从高处落下来，会越落越快。', en: 'Falling water goes faster and faster.', w: ['waterfall', '瀑布'] } },
+  { name: { zh: '大花园', en: 'The Big Garden' }, f: 9,
+    shapes: [{ k: 'E', c: [[12, 22], [24, 22]], r: 4 }, { k: 'E', c: [[96, 22], [108, 22]], r: 4 }, { k: 'E', c: [[102, 30], [102, 40], [82, 46]], r: 2.2 },
+      { k: 'S', c: [[38, 40], [62, 40]], r: 3 }, { k: 'R', c: [[34, 57], [86, 57]], r: 2.5 }],
+    wood: [[98, 26, 8, 3]],
+    water: [[8, 18, 20, 8], [92, 18, 20, 8]], seed: [60, 73], bugs: [[22, 42], [80, 46], [60, 66]], need: 200,
+    hint: [[[102, 27]], [[18, 26], [26, 60], [57, 71]], [[82, 47], [92, 60], [63, 71]]],
+    know: { e: '🌸', zh: '植物用根喝水，喝饱了水才会开花。', en: 'Plants drink water with their roots.', w: ['flower', '花'] } },
+
+  // ---------- 世界 ② 冰雪山坡：冷和热 ----------
+  { name: { zh: '冰块挡路', en: 'Ice in the Way' }, f: 0,
+    shapes: [{ k: 'E', c: [[14, 23], [28, 23]], r: 5 }, { k: 'E', c: [[30, 26], [40, 26]], r: 2.4 }, { k: 'E', b: [41, 23, 4, 20] },
+      { k: 'E', c: [[45, 26], [62, 26]], r: 2.3 }, { k: 'I', b: [36, 22, 5, 8] }],
+    objs: [{ t: 'fire', x: 61, y: 26, rail: [46.6, 26, 61, 26] }],
+    water: [[9, 19, 24, 9]], seed: [62, 70], bugs: [[43, 36], [53, 57], [58.5, 62]], need: 110,
+    hint: [{ k: 'drag', o: 0, to: [46.6, 26] }, [[43, 43], [60, 66], [66, 70]]], ht: [0, 0],
+    know: { e: '🧊', zh: '冰遇到热，就会化成水。', en: 'Ice melts when it gets warm.', w: ['ice', '冰'] } },
+  { name: { zh: '冰里藏着水', en: 'Water in the Ice' }, f: 1,
+    shapes: [{ k: 'E', b: [40, 17, 38, 12] }, { k: 'I', b: [48, 21, 22, 8] }, { k: 'E', c: [[24, 31.6], [66, 31.6]], r: 1.8 }],
+    objs: [{ t: 'fire', x: 25, y: 31.6, rail: [25, 31.6, 64, 31.6] }],
+    seed: [92, 70], bugs: [[44, 27], [82, 42], [90, 60]], need: 110,
+    hint: [{ k: 'drag', o: 0, to: [59, 31.6] }, [[75, 28], [91, 67]]], ht: [0, 0],
+    know: { e: '💧', zh: '冰就是冻起来的水。', en: 'Ice is frozen water.', w: ['melt', '融化'] } },
+  { name: { zh: '雪化成水', en: 'Melting Snow' }, f: 2,
+    shapes: [{ k: 'E', c: [[30, 22], [70, 22]], r: 6 }, { k: 'N', c: [[34, 22], [66, 22]], r: 5 }, { k: 'E', c: [[30, 31.5], [62, 31.5]], r: 1.7 }],
+    objs: [{ t: 'fire', x: 31, y: 31.5, rail: [31, 31.5, 60, 31.5] }],
+    seed: [84, 71], bugs: [[40, 27], [76, 44], [80, 62]], need: 90,
+    hint: [{ k: 'drag', o: 0, to: [50, 31.5] }, [[71, 25], [83, 68]]], ht: [0, 0],
+    know: { e: '☃️', zh: '雪化了也是水，一大堆雪只能化出一点点水。', en: 'Snow melts into water, but only a little.', w: ['snow', '雪'] } },
+  { name: { zh: '水蒸气', en: 'Steam' }, f: 3,
+    shapes: [{ k: 'R', b: [12, 24, 30, 16] }, { k: 'E', b: [14, 26, 26, 12] }, { k: 'E', b: [30, 6, 6, 20] }],
+    objs: [{ t: 'fire', x: 33, y: 8, rail: [33, 8, 33, 30] }, { t: 'cloud', x: 90, y: 4, w: 18, catch: true, x0: 90, x1: 90 }],
+    water: [[14, 28, 26, 10]], seed: [90, 17], bugs: [[87, 9, 1], [93, 9, 1], [82, 13, 1]], need: 70,
+    hint: [{ k: 'drag', o: 0, to: [33, 30] }], ht: [0],
+    know: { e: '☁️', zh: '水被加热会变成水蒸气，飞上天变成云，再变成雨落下来。', en: 'Heated water turns to steam, makes clouds, then falls as rain.', w: ['steam', '水蒸气'] } },
+  { name: { zh: '结冰', en: 'Freeze It' }, f: 4,
+    shapes: [{ k: 'E', c: [[14, 22], [30, 22]], r: 5 }, { k: 'E', c: [[30, 26], [94, 28]], r: 2.2 }, { k: 'E', b: [50, 26, 8, 16] },
+      { k: 'E', c: [[58, 38], [72, 38]], r: 2 }],
+    objs: [{ t: 'cold', x: 71, y: 38, rail: [54, 38, 71, 38] }],
+    drain: [[50, 40, 8, 2]],
+    water: [[9, 18, 26, 9]], seed: [100, 70], bugs: [[54, 36], [80, 28], [97, 50]], need: 110,
+    hint: [{ k: 'drag', o: 0, to: [54, 38] }, [[93, 29], [99, 67]]], ht: [0, 0],
+    know: { e: '❄️', zh: '水遇到冷会结成冰，冰是硬硬的。', en: 'Cold water freezes into hard ice.', w: ['freeze', '结冰'] } },
+  { name: { zh: '冻住的芽芽', en: 'Frozen Sprout' }, f: 5, cold: true,
+    shapes: [{ k: 'E', c: [[14, 22], [30, 22]], r: 5 }, { k: 'E', c: [[70, 70], [100, 70]], r: 2 }],
+    objs: [{ t: 'fire', x: 99, y: 70, rail: [70, 70, 99, 70] }],
+    water: [[9, 18, 26, 9]], seed: [62, 71], bugs: [[40, 45], [55, 62], [58, 75]], need: 110,
+    hint: [[[30, 26], [60, 68]], { k: 'drag', o: 0, to: [70, 70] }], ht: [0, 0],
+    know: { e: '🌡️', zh: '种子要暖暖的，才会发芽。', en: 'Seeds need warmth to grow.', w: ['warm', '暖和'] } },
+  { name: { zh: '阳光化雪', en: 'Sunny Melt' }, f: 6,
+    shapes: [{ k: 'E', b: [41, 17, 25, 12] }, { k: 'N', b: [43, 19, 14, 10] }],
+    sun: { x: 50, y: -8, a: 90, w: 14 },
+    seed: [86, 71], bugs: [[61, 27], [74, 44], [82, 60]], need: 70,
+    hint: [[[46, 15.5], [54, 15.5]], [[66, 28], [85, 68]]], ht: [0, 0],
+    know: { e: '🌞', zh: '太阳晒得暖暖的，雪就化成了水。', en: 'Warm sunshine melts the snow.', w: ['sun', '太阳'] } },
+  { name: { zh: '太烫啦', en: 'Too Hot!' }, f: 7,
+    shapes: [{ k: 'E', c: [[14, 22], [28, 22]], r: 5 }, { k: 'E', c: [[30, 26], [38, 26]], r: 2.3 },
+      { k: 'E', c: [[43, 30], [53, 30]], r: 3.5 }, { k: 'E', c: [[53, 27], [72, 27]], r: 2 }, { k: 'E', b: [44, 2, 4, 28] }, { k: 'I', b: [36, 22, 5, 9] }],
+    objs: [{ t: 'fire', x: 46, y: 4, rail: [46, 4, 46, 31] }],
+    water: [[9, 18, 24, 9]], seed: [86, 70], bugs: [[49, 32], [70, 27], [80, 52]], need: 110,
+    hint: [{ k: 'drag', o: 0, to: [46, 31] }, { k: 'drag', o: 0, to: [46, 6] }, [[71, 28], [85, 67]]], ht: [0, 260, 260],
+    know: { e: '♨️', zh: '水碰到很烫的东西，会变成水蒸气飞走。', en: 'Very hot things turn water into steam.', w: ['hot', '烫'] } },
+  { name: { zh: '冷和热', en: 'Hot and Cold' }, f: 8,
+    shapes: [{ k: 'E', c: [[12, 22], [26, 22]], r: 5 }, { k: 'E', c: [[28, 26], [66, 27]], r: 2.2 }, { k: 'E', b: [38, 26, 8, 15] },
+      { k: 'E', c: [[46, 37], [58, 37]], r: 1.9 }, { k: 'I', b: [62, 23, 5, 8] }, { k: 'E', b: [67, 23, 4, 20] }, { k: 'E', c: [[71, 26], [86, 26]], r: 2.2 }],
+    objs: [{ t: 'cold', x: 57, y: 37, rail: [42, 37, 57, 37] }, { t: 'fire', x: 85, y: 26, rail: [72.6, 26, 85, 26] }],
+    drain: [[38, 39, 8, 2]],
+    water: [[8, 18, 22, 9]], seed: [82, 71], bugs: [[42, 34], [56, 27], [69, 37]], need: 100,
+    hint: [{ k: 'drag', o: 0, to: [42, 37] }, { k: 'drag', o: 1, to: [72.6, 26] }, [[69, 43], [81, 68]]], ht: [0, 0, 0],
+    know: { e: '🌡️', zh: '冷会让水结冰，热会让冰化成水。', en: 'Cold makes ice, heat melts it.', w: ['cold', '冷'] } },
+  { name: { zh: '冰雪大挑战', en: 'Snowy Challenge' }, f: 9, cold: true,
+    shapes: [{ k: 'E', b: [14, 17, 30, 10] }, { k: 'I', b: [18, 19, 22, 8] }, { k: 'E', c: [[10, 31], [42, 31]], r: 1.7 },
+      { k: 'E', c: [[42, 25], [80, 30]], r: 2.2 }, { k: 'E', b: [56, 26, 8, 16] }, { k: 'E', c: [[64, 38], [76, 38]], r: 1.9 },
+      { k: 'E', c: [[101, 71], [116, 71]], r: 1.9 }],
+    objs: [{ t: 'fire', x: 11, y: 31, rail: [11, 31, 40, 31] }, { t: 'cold', x: 75, y: 38, rail: [60, 38, 75, 38] }, { t: 'fire', x: 115, y: 71, rail: [101, 71, 115, 71] }],
+    drain: [[56, 40, 8, 2]],
+    seed: [94, 71], bugs: [[16, 25], [52, 26], [88, 50]], need: 100,
+    hint: [{ k: 'drag', o: 0, to: [30, 31] }, { k: 'drag', o: 1, to: [60, 38] }, [[80, 31], [93, 68]], { k: 'drag', o: 2, to: [101, 71] }], ht: [0, 0, 0, 0],
+    know: { e: '🏔️', zh: '有冷有热，水就会在冰、水、水蒸气之间变来变去。', en: 'Heat and cold change water into ice or steam.', w: ['winter', '冬天'] } },
+
+  // ---------- 世界 ③ 阳光森林：光 ----------
+  { name: { zh: '光走直线', en: 'Light Goes Straight' }, f: 0, surf: 40,
+    shapes: [{ k: 'D', c: [[50, 32]], r: 14 }, { k: 'D', b: [36, 32, 28, 8] }],
+    sun: { x: 6, y: 2, a: 22.4 },
+    seed: [88, 46], bugs: [[22, 8.6, 1], [68, 28.4, 1], [79, 32.4, 1]], light: 120,
+    hint: [[[40, 16.8], [60, 25.1]]],
+    know: { e: '🔦', zh: '光是沿着直线走的。', en: 'Light travels in straight lines.', w: ['light', '光'] } },
+  { name: { zh: '一面镜子', en: 'One Mirror' }, f: 1, surf: 40,
+    shapes: [],
+    sun: { x: 30, y: -2, a: 90 },
+    objs: [{ t: 'mirror', x: 30, y: 35, len: 6, a: 0 }],
+    seed: [90, 46], bugs: [[30, 14, 1], [60, 35, 1], [8, 35, 1]], light: 120,
+    hint: [{ k: 'rot', o: 0, a: 45 }],
+    know: { e: '🪞', zh: '镜子会把光反射到别的地方。', en: 'Mirrors bounce light.', w: ['mirror', '镜子'] } },
+  { name: { zh: '云挡住了太阳', en: 'Cloudy Day' }, f: 2, surf: 40,
+    shapes: [],
+    sun: { x: 12, y: 3, a: 30 },
+    objs: [{ t: 'cloud', x: 40, y: 18, w: 16, rail: [24, 18, 104, 18] }],
+    seed: [70, 46], bugs: [[24, 9.9, 1], [52, 26, 1], [74.5, 38.6, 1]], light: 120,
+    hint: [{ k: 'drag', o: 0, to: [100, 18] }],
+    know: { e: '⛅', zh: '云会挡住阳光，留下影子。', en: 'Clouds block the sunlight.', w: ['cloud', '云'] } },
+  { name: { zh: '两面镜子', en: 'Two Mirrors' }, f: 3, surf: 40,
+    shapes: [{ k: 'R', b: [40, 15, 6, 25] }],
+    sun: { x: 16, y: -2, a: 90 },
+    objs: [{ t: 'mirror', x: 16, y: 12, len: 6, a: 0 }, { t: 'mirror', x: 70, y: 12, len: 6, a: 0 }],
+    seed: [70, 46], bugs: [[43, 12, 1], [70, 25, 1], [16, 34, 1]], light: 120,
+    hint: [{ k: 'rot', o: 0, a: 45 }, { k: 'rot', o: 1, a: 45 }],
+    know: { e: '🔭', zh: '用两面镜子，光就能拐两个弯。', en: 'Two mirrors make light turn twice.', w: ['reflect', '反射'] } },
+  { name: { zh: '透明的冰', en: 'Clear Ice' }, f: 4, surf: 40,
+    shapes: [{ k: 'R', b: [30, 18, 4, 22] }, { k: 'I', b: [86, 18, 4, 22] }],
+    sun: { x: 60, y: -2, a: 90 },
+    objs: [{ t: 'mirror', x: 60, y: 36, len: 6, a: 0 }],
+    seed: [104, 46], bugs: [[45, 36, 1], [75, 36, 1], [97, 36, 1]], light: 120,
+    hint: [{ k: 'rot', o: 0, a: 45 }],
+    know: { e: '💎', zh: '光能穿过透明的冰，却穿不过石头。', en: 'Light passes through clear ice, not rock.', w: ['clear', '透明'] } },
+  { name: { zh: '影子', en: 'Shadows' }, f: 5, surf: 40,
+    shapes: [{ k: 'R', b: [66, 27, 4, 13] }],
+    objs: [{ t: 'sun', x: 4, y: 30, w: 26, aim: [80, 36], rail: [4, 30, 40, -2] }],
+    seed: [80, 46], bugs: [[50, 30, 1], [92, 38, 1], [74, 20, 1]], light: 120,
+    hint: [{ k: 'drag', o: 0, to: [40, -2] }],
+    know: { e: '👤', zh: '太阳低低的，影子长长的；太阳高高的，影子短短的。', en: 'Low sun, long shadows. High sun, short shadows.', w: ['shadow', '影子'] } },
+  { name: { zh: '彩虹', en: 'Rainbow' }, f: 6, surf: 40,
+    shapes: [],
+    sun: { x: 10, y: -2, a: 90 },
+    objs: [{ t: 'mirror', x: 10, y: 24, len: 6, a: 0 }, { t: 'prism', x: 40, y: 24 }],
+    seed: [64, 46], bugs: [[25, 24, 1], [56, 33, 1], [74, 34, 1]], light: 120,
+    hint: [{ k: 'rot', o: 0, a: 45 }],
+    know: { e: '🌈', zh: '阳光里藏着好多颜色，三棱镜能把它们分开。', en: 'Sunlight hides many colors. A prism splits them.', w: ['rainbow', '彩虹'] } },
+  { name: { zh: '阳光暖暖的', en: 'Warm Sunshine' }, f: 7, surf: 40,
+    shapes: [{ k: 'R', b: [56, 16, 34, 3] }, { k: 'R', b: [87, 2, 3, 14] }, { k: 'I', b: [56, 3, 3, 13] }],
+    sun: { x: 10, y: -4, a: 90 },
+    objs: [{ t: 'mirror', x: 10, y: 10, len: 6, a: 0 }],
+    water: [[59, 3, 28, 13]], seed: [55, 44], bugs: [[32, 10, 1], [40, 27.3, 1], [63, 38.5, 1]], need: 60, light: 120,
+    hint: [{ k: 'rot', o: 0, a: 45 }, { k: 'rot', o: 0, a: 60 }], ht: [0, 300],
+    know: { e: '☀️', zh: '阳光照在冰上暖暖的，冰就化了。', en: 'Sunshine warms the ice and melts it.', w: ['warm', '暖和'] } },
+  { name: { zh: '镜子迷宫', en: 'Mirror Maze' }, f: 8, surf: 40,
+    shapes: [{ k: 'R', b: [70, 14, 6, 26] }],
+    sun: { x: 8, y: -2, a: 90 },
+    objs: [{ t: 'mirror', x: 8, y: 30, len: 6, a: 0 }, { t: 'mirror', x: 50, y: 30, len: 6, a: 90 }, { t: 'mirror', x: 50, y: 8, len: 6, a: 90 }, { t: 'mirror', x: 96, y: 8, len: 6, a: 0 }],
+    seed: [96, 46], bugs: [[30, 30, 1], [73, 8, 1], [62, 30, 1]], light: 120,
+    hint: [{ k: 'rot', o: 0, a: 45 }, { k: 'rot', o: 1, a: 135 }, { k: 'rot', o: 2, a: 135 }, { k: 'rot', o: 3, a: 45 }],
+    know: { e: '📐', zh: '光照到镜子上，斜着进去，就斜着出来。', en: 'Light leaves a mirror at the same angle it hits.', w: ['angle', '角度'] } },
+  { name: { zh: '森林大迷宫', en: 'Forest Maze' }, f: 9, surf: 40,
+    shapes: [{ k: 'E', c: [[14, 47], [28, 47]], r: 4 }, { k: 'R', b: [44, 22, 5, 18] }],
+    sun: { x: 20, y: -2, a: 90 },
+    objs: [{ t: 'cloud', x: 20, y: 8, w: 14, rail: [20, 8, 38, 8] }, { t: 'mirror', x: 20, y: 16, len: 6, a: 0 }, { t: 'mirror', x: 70, y: 16, len: 6, a: 90 }],
+    water: [[10, 44, 22, 6]], seed: [70, 72], bugs: [[34, 16, 1], [70, 28, 1], [50, 62]], need: 80, light: 120,
+    hint: [{ k: 'drag', o: 0, to: [38, 8] }, { k: 'rot', o: 1, a: 45 }, { k: 'rot', o: 2, a: 45 }, [[28, 50], [69, 69]]],
+    know: { e: '🌳', zh: '植物要有阳光，也要有水，才能长大开花。', en: 'Plants need both sunlight and water.', w: ['plant', '植物'] } },
+
+  // ---------- 世界 ④ 风车山谷：风和空气 ----------
+  { name: { zh: '吹蒲公英', en: 'Blow the Dandelion' }, f: 0, surf: 44, goal: 'fluff', wind: true, noPocket: true,
+    shapes: [],
+    objs: [{ t: 'fluff', x: 14, y: 36 }],
+    target: [92, 43, 6], seed: [92, 47], bugs: [[30, 32, 1], [55, 38, 1], [78, 30, 1]],
+    hint: [{ k: 'wind', rel: 1, p: [[-8, 4], [24, -6]] }, { k: 'wind', rel: 1, p: [[-8, 2], [24, -8]] }, { k: 'wind', rel: 1, p: [[-8, 2], [24, -8]] }], ht: [0, 120, 240],
+    know: { e: '🌬️', zh: '风能把蒲公英的种子吹到很远的地方。', en: 'Wind carries dandelion seeds far away.', w: ['wind', '风'] } },
+  { name: { zh: '云朵下雨', en: 'Rain Cloud' }, f: 1, surf: 30, wind: true, soak: true,
+    shapes: [],
+    objs: [{ t: 'cloud', x: 18, y: 6, w: 16, rain: 260, x0: 10, x1: 110 }],
+    seed: [90, 33], bugs: [[45, 18, 1], [70, 22, 1], [97, 27, 1]], need: 60,
+    hint: [{ k: 'wind', rel: 1, o: 0, p: [[-14, 0], [14, 0]] }, { k: 'wind', rel: 1, o: 0, p: [[-14, 0], [14, 0]] }, { k: 'wind', rel: 1, o: 0, p: [[-14, 0], [6, 0]] }], ht: [0, 60, 120],
+    know: { e: '🌧️', zh: '风把云吹过来，云就把雨下在这里。', en: 'Wind pushes clouds, and clouds bring rain.', w: ['rain', '雨'] } },
+  { name: { zh: '风车', en: 'Windmill' }, f: 2, surf: 30, wind: true,
+    shapes: [{ k: 'E', c: [[12, 38], [26, 38]], r: 5 }, { k: 'E', c: [[28, 41], [44, 42]], r: 2.2 }],
+    wood: [[30, 36, 3, 9, 'g']],
+    objs: [{ t: 'mill', kind: 'wind', x: 31, y: 16, r: 6, need: 80, gate: 0 }],
+    water: [[7, 34, 24, 9]], seed: [72, 71], bugs: [[40, 42], [60, 56], [44, 12, 1]], need: 110,
+    hint: [{ k: 'wind', p: [[14, 14], [50, 14]], n: 3, gap: 20 }, [[44, 43], [71, 68]]], ht: [0, 0],
+    know: { e: '🎡', zh: '风吹得风车转起来，风车能帮我们干活。', en: 'Wind turns the windmill, and it works for us.', w: ['windmill', '风车'] } },
+  { name: { zh: '热空气往上升', en: 'Hot Air Rises' }, f: 3, surf: 40, goal: 'fluff', wind: true, noPocket: true,
+    shapes: [{ k: 'E', b: [20, 40, 8, 17] }, { k: 'E', c: [[28, 54.5], [48, 54.5]], r: 2.2 }],
+    objs: [{ t: 'fluff', x: 23, y: 55.5 }, { t: 'camp', x: 46, y: 56, h: 44, rail: [24, 56, 46, 56] }],
+    target: [92, 39, 6], seed: [92, 43], bugs: [[24, 30, 1], [24, 15, 1], [60, 24, 1]],
+    hint: [{ k: 'drag', o: 1, to: [24, 56] }, { k: 'wind', rel: 1, p: [[-8, 2], [24, -2]] }, { k: 'wind', rel: 1, p: [[-8, 2], [24, -4]] }, { k: 'wind', rel: 1, p: [[-8, 0], [6, -1]] }], ht: [0, 300, 440, 640],
+    know: { e: '🎈', zh: '热空气会往上升，把轻轻的东西也带上去。', en: 'Hot air rises and lifts light things.', w: ['rise', '上升'] } },
+  { name: { zh: '风往哪吹', en: 'Which Way?' }, f: 4, surf: 44, goal: 'fluff', wind: true, noPocket: true,
+    shapes: [],
+    objs: [{ t: 'fluff', x: 14, y: 36 }, { t: 'thorn', x: 50, y: 41, r: 5 }, { t: 'thorn', x: 58, y: 42, r: 4 }],
+    target: [92, 43, 6], seed: [92, 47], bugs: [[28, 24, 1], [48, 21, 1], [66, 14, 1]],
+    hint: [{ k: 'wind', rel: 1, p: [[-6, 6], [10, -14]] }, { k: 'wind', rel: 1, p: [[-8, 2], [24, -6]] }, { k: 'wind', rel: 1, p: [[-8, 2], [24, -6]] }, { k: 'wind', rel: 1, p: [[-8, 0], [10, -2]] }], ht: [0, 90, 210, 350],
+    know: { e: '🧭', zh: '风往哪边吹，东西就往哪边飘。', en: 'Things float the way the wind blows.', w: ['blow', '吹'] } },
+  { name: { zh: '风越大转得越快', en: 'Stronger Wind' }, f: 5, surf: 30, wind: true,
+    shapes: [{ k: 'E', c: [[12, 38], [26, 38]], r: 5 }, { k: 'E', c: [[28, 41], [44, 42]], r: 2.2 }],
+    wood: [[30, 36, 3, 9, 'g']],
+    objs: [{ t: 'mill', kind: 'wind', x: 31, y: 16, r: 6, need: 1.5, burst: true, gate: 0 }],
+    water: [[7, 34, 24, 9]], seed: [72, 71], bugs: [[40, 42], [60, 56], [70, 12, 1]], need: 110,
+    hint: [{ k: 'wind', p: [[10, 15], [54, 15]], s: 4, n: 3, gap: 6 }, [[44, 43], [71, 68]]], ht: [0, 0],
+    know: { e: '💨', zh: '风越大，风车转得越快。', en: 'The stronger the wind, the faster it spins.', w: ['fast', '快'] } },
+  { name: { zh: '风车抽水', en: 'Water Pump' }, f: 6, surf: 30, wind: true,
+    shapes: [{ k: 'R', b: [14, 52, 30, 16] }, { k: 'E', b: [16, 54, 26, 12] }, { k: 'R', b: [40, 22, 26, 2] }, { k: 'R', b: [64, 22, 2, 8] }],
+    objs: [{ t: 'mill', kind: 'wind', x: 30, y: 14, r: 6, pump: { src: [16, 54, 26, 12], out: [42, 20], v: .25 } }],
+    water: [[16, 56, 26, 10]], seed: [74, 34], bugs: [[50, 20, 1], [30, 60], [80, 29, 1]], need: 70,
+    hint: [{ k: 'wind', p: [[14, 12], [48, 12]], n: 8, gap: 15 }],
+    know: { e: '🚰', zh: '风车转起来，能把井里的水抽上来。', en: 'A windmill can pump water from a well.', w: ['well', '井'] } },
+  { name: { zh: '两朵云', en: 'Two Clouds' }, f: 7, surf: 30, wind: true, soak: true,
+    shapes: [],
+    objs: [{ t: 'cloud', x: 14, y: 6, w: 14, rain: 180, x0: 8, x1: 112 }, { t: 'cloud', x: 106, y: 9, w: 14, rain: 180, x0: 8, x1: 112 }],
+    seed: [60, 33], bugs: [[35, 20, 1], [85, 22, 1], [60, 15, 1]], need: 90,
+    hint: [{ k: 'wind', rel: 1, o: 0, p: [[-14, 0], [14, 0]] }, { k: 'wind', rel: 1, o: 0, p: [[-14, 0], [14, 0]] }, { k: 'wind', rel: 1, o: 1, p: [[14, 0], [-14, 0]] }, { k: 'wind', rel: 1, o: 1, p: [[14, 0], [-14, 0]] }], ht: [0, 60, 120, 180],
+    know: { e: '⛈️', zh: '云里装着好多小水滴，云越多，雨越大。', en: 'Clouds hold water drops. More clouds, more rain.', w: ['drop', '水滴'] } },
+  { name: { zh: '蒲公英回家', en: 'Dandelion Home' }, f: 8, surf: 40, goal: 'fluff', wind: true, noPocket: true,
+    shapes: [{ k: 'E', b: [20, 40, 8, 17] }, { k: 'E', c: [[28, 54.5], [48, 54.5]], r: 2.2 }, { k: 'R', b: [56, 18, 4, 22] }],
+    objs: [{ t: 'fluff', x: 23, y: 55.5 }, { t: 'camp', x: 46, y: 56, h: 44, rail: [24, 56, 46, 56] }, { t: 'thorn', x: 70, y: 37, r: 4 }, { t: 'thorn', x: 64, y: 38, r: 3 }],
+    target: [96, 39, 6], seed: [96, 43], bugs: [[24, 24, 1], [58, 10, 1], [84, 20, 1]],
+    hint: [{ k: 'drag', o: 1, to: [24, 56] }, { k: 'wind', rel: 1, p: [[-8, 4], [24, -4]] }, { k: 'wind', rel: 1, p: [[-8, 4], [24, -4]] }, { k: 'wind', rel: 1, p: [[-8, 0], [14, 0]] }], ht: [0, 300, 400, 580],
+    know: { e: '🌼', zh: '蒲公英的种子坐着风，飞到新的地方安家。', en: 'Dandelion seeds ride the wind to a new home.', w: ['seed', '种子'] } },
+  { name: { zh: '风之谷', en: 'Windy Valley' }, f: 9, surf: 30, wind: true,
+    shapes: [{ k: 'E', c: [[12, 38], [26, 38]], r: 5 }, { k: 'E', c: [[28, 41], [44, 42]], r: 2.2 }],
+    wood: [[30, 36, 3, 9, 'g']],
+    objs: [{ t: 'mill', kind: 'wind', x: 31, y: 16, r: 6, need: 80, gate: 0 }, { t: 'cloud', x: 104, y: 6, w: 14, rain: 120, x0: 8, x1: 112 }],
+    water: [[7, 34, 24, 9]], seed: [74, 71], bugs: [[40, 42], [60, 56], [86, 20, 1]], need: 170,
+    hint: [{ k: 'wind', p: [[14, 14], [50, 14]], n: 3, gap: 20 }, [[44, 43], [73, 68]], [[74, 31], [74, 66]], { k: 'wind', rel: 1, o: 1, p: [[14, 0], [-14, 0]] }, { k: 'wind', rel: 1, o: 1, p: [[14, 0], [-14, 0]] }], ht: [0, 0, 0, 120, 180],
+    know: { e: '🏞️', zh: '风能推云、转风车，是大自然的好帮手。', en: 'Wind moves clouds and turns mills. It is a big helper.', w: ['valley', '山谷'] } },
+
+  // ---------- 世界 ⑤ 工具小屋：简单机械 ----------
+  { name: { zh: '剪断绳子', en: 'Cut the Rope' }, f: 0, surf: 40,
+    shapes: [{ k: 'R', b: [20, 20, 2, 20] }, { k: 'R', b: [40, 20, 2, 20] }],
+    wood: [[22, 32, 18, 2, 'h']],
+    objs: [{ t: 'ball', x: 31, y: 6, r: 2, mat: 'stone', rope: [31, -2] }],
+    water: [[22, 26, 18, 6]], seed: [31, 44], bugs: [[31, 15, 1], [25, 37, 1], [37, 37, 1]], need: 80,
+    hint: [{ k: 'cut', o: 0, p: [[26, 1], [36, 1]] }],
+    know: { e: '✂️', zh: '绳子剪断了，东西就会往下掉。', en: 'Cut the rope and things fall down.', w: ['fall', '掉下来'] } },
+  { name: { zh: '斜坡', en: 'The Ramp' }, f: 1, surf: 40,
+    shapes: [{ k: 'R', c: [[6, 16], [50, 37]], r: 1.4 }, { k: 'D', c: [[17, 18.5]], r: 2.6 }, { k: 'R', b: [75, 20, 2, 20] }, { k: 'R', b: [55, 24, 22, 2] }],
+    wood: [[52, 24, 3, 16, 'h']],
+    objs: [{ t: 'ball', x: 11, y: 13.3, r: 2, mat: 'stone' }],
+    water: [[55, 26, 20, 14]], seed: [40, 44], bugs: [[30, 22, 1], [48, 38, 1], [64, 30]], need: 90,
+    hint: [[[17, 18], [17, 20]]],
+    know: { e: '🛝', zh: '球会顺着斜坡滚下去，越滚越快。', en: 'A ball rolls down a ramp, faster and faster.', w: ['roll', '滚'] } },
+  { name: { zh: '跷跷板', en: 'Seesaw' }, f: 2, surf: 40,
+    shapes: [{ k: 'R', b: [39, 35, 2, 5] }, { k: 'R', b: [46, 12, 2, 17] }, { k: 'R', b: [56, 12, 2, 17] }, { k: 'R', b: [46, 27, 4, 2] }, { k: 'R', b: [54, 27, 4, 2] }],
+    wood: [[50, 27, 4, 2, 'p']],
+    objs: [{ t: 'lever', x: 40, y: 34, L: 12, a: 0, lim: 25 }, { t: 'ball', x: 30, y: 14, r: 2, mat: 'stone', rope: [30, 2] }],
+    water: [[48, 13, 8, 14]], seed: [56, 44], bugs: [[30, 24, 1], [52, 33, 1], [62, 38, 1]], need: 80,
+    hint: [{ k: 'cut', o: 1, p: [[25, 6], [35, 6]] }],
+    know: { e: '⚖️', zh: '跷跷板一边压下去，另一边就会翘起来。', en: 'Push one end of a seesaw down, the other goes up.', w: ['seesaw', '跷跷板'] } },
+  { name: { zh: '木头浮起来', en: 'Wood Floats' }, f: 3,
+    shapes: [{ k: 'E', c: [[13, 24], [22, 24]], r: 5 }, { k: 'E', b: [40, 30, 7, 20] }, { k: 'E', b: [38, 16, 11, 12] }],
+    wood: [[40, 28, 7, 2, 'p']],
+    objs: [{ t: 'ball', x: 43.5, y: 47.6, r: 2, mat: 'wood' }],
+    water: [[8, 20, 20, 9], [38, 16, 11, 12]], seed: [72, 71], bugs: [[44, 38], [34, 40], [60, 62]], need: 320,
+    hint: [[[24, 28], [40, 46]], [[44, 50], [71, 68]]], ht: [0, 420],
+    know: { e: '🪵', zh: '木头比水轻，会浮在水上。', en: 'Wood is lighter than water, so it floats.', w: ['float', '浮'] } },
+  { name: { zh: '乌鸦喝水', en: 'The Thirsty Crow' }, f: 4,
+    shapes: [{ k: 'E', b: [28, 16, 34, 13] }, { k: 'R', b: [40, 28, 2, 26] }, { k: 'R', b: [48, 28, 2, 26] }, { k: 'R', b: [40, 54, 10, 2] }, { k: 'E', b: [42, 28, 6, 26] },
+      { k: 'R', c: [[30, 19], [41, 28.5]], r: 1 }, { k: 'R', c: [[60, 19], [49, 28.5]], r: 1 }, { k: 'E', b: [48, 35, 2, 2] }, { k: 'E', c: [[50, 36], [80, 66]], r: 1.6 }],
+    objs: [{ t: 'ball', x: 35, y: 18.5, r: 2.6, mat: 'stone', rope: [35, 16] }, { t: 'ball', x: 45, y: 20, r: 2.6, mat: 'stone', rope: [45, 16] }, { t: 'ball', x: 55, y: 18.5, r: 2.6, mat: 'stone', rope: [55, 16] }],
+    water: [[42, 38, 6, 16]], seed: [82, 70], bugs: [[45, 31], [60, 46], [72, 57]], need: 32,
+    hint: [{ k: 'cut', o: 0, p: [[32, 17], [38, 17]] }, { k: 'cut', o: 1, p: [[42, 17], [48, 17]] }, { k: 'cut', o: 2, p: [[52, 17], [58, 17]] }], ht: [0, 60, 120],
+    know: { e: '🐦‍⬛', zh: '把石头放进水里，水面就会升高。', en: 'Drop stones in water and the water rises.', w: ['stone', '石头'] } },
+  { name: { zh: '水车', en: 'Water Wheel' }, f: 5,
+    shapes: [{ k: 'E', c: [[13, 22], [24, 22]], r: 5 }, { k: 'E', c: [[30, 26], [40, 36], [40, 46], [61, 66]], r: 2.4 }, { k: 'E', c: [[36, 40]], r: 5.5 },
+      { k: 'E', c: [[96, 22], [106, 22]], r: 5 }, { k: 'E', c: [[87, 27], [80, 40], [65, 66]], r: 2.2 }],
+    wood: [[26, 18, 4, 12], [89, 18, 3, 12, 'g']],
+    objs: [{ t: 'mill', kind: 'water', x: 36, y: 40, r: 5, need: 400, gate: 1 }],
+    water: [[8, 18, 22, 9], [91, 18, 21, 9]], seed: [63, 71], bugs: [[40, 50], [80, 40], [70, 52]], need: 420,
+    hint: [[[27, 26]]],
+    know: { e: '🛞', zh: '流动的水能推着水车转起来。', en: 'Flowing water turns a water wheel.', w: ['wheel', '轮子'] } },
+  { name: { zh: '又重又快', en: 'Heavy Hits Hard' }, f: 6, surf: 40,
+    shapes: [{ k: 'R', b: [18, 22, 2, 18] }, { k: 'R', b: [44, 22, 2, 18] }],
+    wood: [[20, 32, 24, 2, 'h']],
+    objs: [{ t: 'ball', x: 26, y: 7, r: 2, mat: 'wood', rope: [26, -2] }, { t: 'ball', x: 38, y: 7, r: 2, mat: 'stone', rope: [38, -2] }],
+    water: [[20, 27, 24, 5]], seed: [32, 44], bugs: [[26, 14, 1], [38, 14, 1], [32, 37, 1]], need: 70,
+    hint: [{ k: 'cut', o: 1, p: [[35, 1], [41, 1]] }],
+    know: { e: '🏋️', zh: '又重又快的东西，撞上去力气更大。', en: 'Heavy, fast things hit harder.', w: ['heavy', '重'] } },
+  { name: { zh: '跷跷板发射', en: 'Seesaw Launch' }, f: 7, surf: 40,
+    shapes: [{ k: 'R', b: [39, 31, 2, 9] }, { k: 'R', b: [53, 30, 2, 10] }, { k: 'R', b: [46, 2, 2, 15] }, { k: 'R', b: [58, 2, 2, 15] }, { k: 'R', b: [46, 15, 4, 2] }, { k: 'R', b: [54, 15, 4, 2] }],
+    wood: [[50, 15, 4, 2, 'p']],
+    objs: [{ t: 'lever', x: 40, y: 30, L: 12, a: 28, lim: 28, I: 40 }, { t: 'ball', x: 50.5, y: 32, r: 1.6, mat: 'wood', m: .5 }, { t: 'ball', x: 30, y: 6, r: 2.2, mat: 'stone', m: 8, rope: [30, -2] }],
+    water: [[48, 3, 10, 12]], seed: [52, 44], bugs: [[52, 24, 1], [30, 25, 1], [60, 38, 1]], need: 70,
+    hint: [{ k: 'cut', o: 2, p: [[27, 2], [33, 2]] }],
+    know: { e: '🚀', zh: '重重地压下跷跷板，另一头能把东西弹得高高的。', en: 'A seesaw can launch things high into the air.', w: ['lever', '杠杆'] } },
+  { name: { zh: '连锁反应', en: 'Chain Reaction' }, f: 8, surf: 40,
+    shapes: [{ k: 'R', b: [39, 35, 2, 5] }, { k: 'R', b: [46, 12, 2, 17] }, { k: 'R', b: [56, 12, 2, 17] }, { k: 'R', b: [46, 27, 4, 2] }, { k: 'R', b: [54, 27, 4, 2] },
+      { k: 'E', c: [[52, 38], [52, 47]], r: 2.4 }, { k: 'E', c: [[52, 52]], r: 5 }, { k: 'E', c: [[53, 56], [70, 69]], r: 2.2 },
+      { k: 'E', c: [[96, 52], [108, 52]], r: 5 }, { k: 'E', c: [[87, 55], [75, 69]], r: 2.2 }],
+    wood: [[50, 27, 4, 2, 'p'], [89, 45, 3, 12, 'g']],
+    objs: [{ t: 'lever', x: 40, y: 34, L: 12, a: 0, lim: 25 }, { t: 'ball', x: 30, y: 14, r: 2, mat: 'stone', rope: [30, 2] }, { t: 'mill', kind: 'water', x: 52, y: 52, r: 4.5, need: 250, gate: 1 }],
+    water: [[48, 13, 8, 14], [91, 48, 22, 9]], seed: [72, 72], bugs: [[30, 24, 1], [52, 44], [82, 60]], need: 300,
+    hint: [{ k: 'cut', o: 1, p: [[25, 6], [35, 6]] }],
+    know: { e: '🔗', zh: '一个推着一个，小机关连起来就变成大机器。', en: 'One thing pushes the next, like a chain.', w: ['chain', '链条'] } },
+  { name: { zh: '大机器', en: 'The Big Machine' }, f: 9, surf: 40,
+    shapes: [{ k: 'R', c: [[6, 16], [50, 37]], r: 1.4 }, { k: 'D', c: [[17, 18.5]], r: 2.6 }, { k: 'R', b: [75, 22, 2, 18] }, { k: 'R', b: [55, 24, 22, 2] },
+      { k: 'E', c: [[44, 38], [44, 47]], r: 2.4 }, { k: 'E', c: [[44, 52]], r: 5 }, { k: 'E', c: [[45, 56], [66, 69]], r: 2.2 },
+      { k: 'E', c: [[98, 54], [108, 54]], r: 5 }, { k: 'E', c: [[89, 57], [74, 69]], r: 2.2 }],
+    wood: [[52, 24, 3, 16, 'h'], [91, 47, 3, 12, 'g']],
+    objs: [{ t: 'ball', x: 11, y: 13.3, r: 2, mat: 'stone' }, { t: 'mill', kind: 'water', x: 44, y: 52, r: 4.5, need: 250, gate: 1 }],
+    water: [[55, 30, 20, 10], [93, 50, 20, 9]], seed: [70, 72], bugs: [[30, 22, 1], [44, 44], [84, 60]], need: 520,
+    hint: [[[17, 18], [17, 20]]],
+    know: { e: '⚙️', zh: '斜坡、水车和闸门连在一起，就成了一台大机器。', en: 'Ramps, wheels and gates make a big machine.', w: ['machine', '机器'] } },
+];
+// LEVELS-END
+
+const FLOWERS = [
+  { e: '🌷', c: '#ff6f91', m: '#ffd84d', n: 6 }, { e: '🌼', c: '#ffd23f', m: '#ff9f1c', n: 9 }, { e: '🌻', c: '#ffc93c', m: '#8a5a2b', n: 13 },
+  { e: '🌸', c: '#ffb3c8', m: '#ff6f91', n: 5 }, { e: '🌺', c: '#ff5d73', m: '#ffd84d', n: 5 }, { e: '🪻', c: '#b18cff', m: '#fef08a', n: 7 },
+  { e: '🌹', c: '#ef4b5a', m: '#ffb4a2', n: 8 }, { e: '🏵️', c: '#ff9f1c', m: '#ffe066', n: 10 }, { e: '💮', c: '#fbcfe8', m: '#f472b6', n: 6 },
+  { e: '💐', c: '#6fb6ff', m: '#fde047', n: 8 },
+];
+// 每个世界 10 关；th 是画面风格（天空上下两种颜色、草地三种颜色、泥土上罩的颜色、背景）
+const WORLDS = [
+  { icon: '🌱', zh: '泥土花园', en: 'Mud Garden', sub: { zh: '水和重力', en: 'Water & gravity' },
+    th: { sky: ['#6ec1ff', '#d9f2ff'], grass: ['#4fa83a', '#7fd35a', '#6cc84a'], tint: null, bg: 'garden' } },
+  { icon: '❄️', zh: '冰雪山坡', en: 'Snowy Hill', sub: { zh: '冷和热', en: 'Hot & cold' },
+    th: { sky: ['#8fb8e8', '#eef6ff'], grass: ['#e8f1fb', '#ffffff', '#d6e6f7'], tint: 'rgba(170,200,255,.22)', bg: 'snow' } },
+  { icon: '☀️', zh: '阳光森林', en: 'Sunny Forest', sub: { zh: '光', en: 'Light' },
+    th: { sky: ['#5fb4e6', '#d8f1ff'], grass: ['#3f8f3a', '#69c04f', '#57ad42'], tint: 'rgba(90,60,20,.1)', bg: 'forest' } },
+  { icon: '🌬️', zh: '风车山谷', en: 'Windy Valley', sub: { zh: '风和空气', en: 'Wind & air' },
+    th: { sky: ['#78c8f0', '#e6f8ff'], grass: ['#5fae45', '#93d86a', '#7cc85a'], tint: 'rgba(255,230,160,.08)', bg: 'hills' } },
+  { icon: '🔧', zh: '工具小屋', en: 'Tool Shed', sub: { zh: '简单机械', en: 'Simple machines' },
+    th: { sky: ['#e9c99a', '#fbeed6'], grass: ['#a8743f', '#c99059', '#b98048'], tint: 'rgba(120,70,30,.12)', bg: 'shed' } },
+];
+const worldOf = L => Math.floor((L - 1) / 10);
+const TXT = {
+  zh: { play: '开始', back: '返回', paused: '休息一下', resume: '继续', restart: '重新开始', levels: '选关', next: '下一关', again: '再玩一次',
+    replay: '慢动作再看', replaying: '🐢 慢动作回放', skip: '跳过', hint: '提示', learned: '今天学到', soon: '即将开放', bloom: '芽芽开花啦！',
+    short: '水不够啦', shortSub: '芽芽还没喝饱，水就用完了。换一条路再试试吧！', sandSub: '沙子把水吸走了。先把沙子挖开，或者绕过沙子。',
+    lostSub: '有的水跑掉了（变成水蒸气飞走了，或者渗进了泥土）。再试一次吧！', sunHint: '☀️ 让阳光照到芽芽', fluffHint: '🌬️ 在天空划一下，就有风',
+    slow: '🐢 慢动作：箭头指着水流动的方向，箭头越长，水流得越快', locked: '先让前一关开花吧', word: '英语' },
+  en: { play: 'Play', back: 'Back', paused: 'Paused', resume: 'Resume', restart: 'Restart', levels: 'Levels', next: 'Next', again: 'Again',
+    replay: 'Slow replay', replaying: '🐢 Slow replay', skip: 'Skip', hint: 'Hint', learned: 'WE LEARNED', soon: 'Coming soon', bloom: 'Sprout is blooming!',
+    short: 'Not enough water', shortSub: 'The water ran out before Sprout had enough. Try another way!', sandSub: 'The sand soaked up the water. Dig the sand away, or go around it.',
+    lostSub: 'Some water got away (it turned to steam or soaked into the ground). Try again!', sunHint: '☀️ Get sunlight to Sprout', fluffHint: '🌬️ Swipe in the sky to make wind',
+    slow: '🐢 Slow motion: arrows show where the water goes. Longer arrow = faster water', locked: 'Make the level before bloom first', word: 'Word' },
+};
+
+// ===================== 存档 =====================
+const SAVE_KEY = 'sprout-garden-v1';
+const save = { stars: {}, music: true, sfx: true, voice: true, lang: 'zh', world: 0 };
+try { Object.assign(save, JSON.parse(localStorage.getItem(SAVE_KEY) || '{}')); } catch (e) {}
+function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
+const tx = k => TXT[save.lang][k];
+const isOpen = L => (L - 1) % 10 < 3 || save.stars[L - 1] != null;   // 每个世界前 3 关直接开放
+
+// ===================== 声音 =====================
+const Snd = (() => {
+  let ac = null, out, sBus, mBus, vBus, nbuf; const last = {};
+  let musT = 0, musI = 0;
+  function unlock() {
+    if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    ac = new AC();
+    out = ac.createGain(); out.gain.value = .85; out.connect(ac.destination);
+    sBus = ac.createGain(); sBus.connect(out); mBus = ac.createGain(); mBus.connect(out); vBus = ac.createGain(); vBus.gain.value = 1.1; vBus.connect(out);
+    nbuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = nbuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    apply(); Voice.load(ac);
+  }
+  function apply() { if (!ac) return; sBus.gain.value = save.sfx ? 1 : 0; mBus.gain.value = save.music ? .5 : 0; }
+  const ok = () => ac && ac.state === 'running';
+  const T = () => ac.currentTime;
+  function thr(k, ms) { const n = performance.now(); if (last[k] && n - last[k] < ms) return false; last[k] = n; return true; }
+  function tone(type, f, t, dur, vol, bus, f2) {
+    const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g); g.connect(bus || sBus); o.start(t); o.stop(t + dur + .05);
+  }
+  function noise(t, dur, vol, freq, q) {
+    const s = ac.createBufferSource(); s.buffer = nbuf; const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q;
+    const g = ac.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    s.connect(f); f.connect(g); g.connect(sBus); s.start(t, Math.random() * .5); s.stop(t + dur + .02);
+  }
+  // 背景音乐：五声音阶的小拨弦，慢慢走
+  const SCALE = [0, 2, 4, 7, 9], ROOTS = [48, 45, 41, 43];
+  const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+  function music() {
+    if (!ok() || !save.music) return;
+    const t = T(); if (musT < t) musT = t + .05;
+    while (musT < t + .4) {
+      const beat = musI % 16, bar = Math.floor(musI / 16) % 4;
+      if (beat % 8 === 0) tone('sine', mtof(ROOTS[bar]), musT, 1.6, .09, mBus);
+      if (beat % 2 === 0 && Math.random() < .6) {
+        const deg = SCALE[Math.floor(Math.random() * 5)] + (Math.random() < .3 ? 12 : 0);
+        tone('triangle', mtof(ROOTS[bar] + 24 + deg), musT, .5, .045, mBus);
+      }
+      musT += .2; musI++;
+    }
+  }
+  return {
+    unlock, apply, music, get ready() { return !!ac; },
+    suspend() { ac && ac.suspend(); }, resume() { ac && ac.resume(); },
+    dig() { if (!ok() || !thr('dig', 75)) return; noise(T(), .09, .4, 380 + Math.random() * 500, .9); },
+    clink() { if (!ok() || !thr('clink', 180)) return; tone('triangle', 1500, T(), .09, .12); tone('triangle', 2200, T() + .03, .08, .07); },
+    drink() { if (!ok() || !thr('drink', 120)) return; const f = 380 + Math.random() * 260; tone('sine', f, T(), .13, .22, null, f * 1.9); },
+    bug() { if (!ok()) return; const t = T(); [1046, 1318, 1568].forEach((f, i) => tone('triangle', f, t + i * .07, .28, .17)); },
+    wood() { if (!ok()) return; const t = T(); tone('square', 220, t, .1, .1, null, 90); noise(t, .14, .5, 900, 1.5); tone('sine', 600, t + .04, .16, .18, null, 1300); },
+    sand() { if (!ok() || !thr('sand', 280)) return; noise(T(), .3, .14, 2600, .7); },
+    win() { if (!ok()) return; const t = T(); [523, 659, 784, 1046, 1318].forEach((f, i) => { tone('triangle', f, t + i * .11, .45, .17); tone('sine', f * 2, t + i * .11, .3, .05); }); },
+    fail() { if (!ok()) return; const t = T(); [392, 330, 262].forEach((f, i) => tone('triangle', f, t + i * .18, .4, .15)); },
+    click() { if (!ok()) return; tone('sine', 880, T(), .07, .12); },
+    melt() { if (!ok() || !thr('melt', 140)) return; const f = 1200 + Math.random() * 900; tone('sine', f, T(), .12, .07, null, f * .7); },
+    freeze() { if (!ok() || !thr('freeze', 160)) return; noise(T(), .12, .18, 5200, 2); tone('triangle', 2600, T(), .06, .05); },
+    steam() { if (!ok() || !thr('steam', 260)) return; noise(T(), .45, .12, 3800, .5); },
+    whoosh(s = 1) { if (!ok() || !thr('whoosh', 120)) return; noise(T(), .3, .08 + .1 * Math.min(1, s), 700 + s * 500, .6); },
+    pop() { if (!ok()) return; const t = T(); tone('sine', 900, t, .1, .2, null, 200); noise(t, .08, .3, 1500, 1); },
+    snip() { if (!ok()) return; const t = T(); noise(t, .05, .4, 4200, 3); noise(t + .07, .05, .4, 3800, 3); },
+    thud(v = 1) { if (!ok() || !thr('thud', 90)) return; tone('sine', 120, T(), .18, Math.min(.35, .1 + v * .3), null, 60); },
+    clack() { if (!ok() || !thr('clack', 120)) return; tone('square', 300, T(), .05, .08, null, 180); noise(T(), .06, .3, 1800, 2); },
+    gate() { if (!ok()) return; const t = T(); [392, 523, 659].forEach((f, i) => tone('triangle', f, t + i * .09, .3, .14)); noise(t, .25, .15, 600, .8); },
+    shine() { if (!ok() || !thr('shine', 1500)) return; const t = T(); [1318, 1568, 2093].forEach((f, i) => tone('sine', f, t + i * .06, .35, .08)); },
+    voice(buf) { if (!ac) return; const s = ac.createBufferSource(); s.buffer = buf; s.connect(vBus); s.start(); },
+  };
+})();
+
+// ---------- 语音（voice/<lang>/<组>-<序号>.mp3，tools\make-voice.ps1 生成；缺失时用系统朗读） ----------
+// VOICE-BEGIN
+const VOICE = {
+  "zh": {
+    "start": ["帮芽芽喝到水吧！","用手指挖开泥土吧！"],
+    "bug": ["找到小瓢虫啦！","小瓢虫喝到水啦！"],
+    "drink": ["咕嘟咕嘟，好喝！","芽芽喝到水啦！"],
+    "bloom": ["芽芽开花啦！","哇，花开啦！"],
+    "star3": ["三只小瓢虫都找到啦！"],
+    "short": ["水不够啦，再试一次吧！"],
+    "sand": ["哎呀，沙子把水喝掉啦！"],
+    "plug": ["木塞拔掉啦！"],
+    "rock": ["石头太硬，挖不动，绕过去吧！"],
+    "startSun": ["帮芽芽晒到太阳吧！","把阳光送给芽芽吧！"],
+    "startWind": ["在天空划一下，就能吹出风！"],
+    "startFluff": ["帮蒲公英种子飞回家吧！"],
+    "startTool": ["动手试试这些小机关吧！"],
+    "melt": ["冰化成水啦！"],
+    "freeze": ["水结冰啦！"],
+    "steam": ["水变成水蒸气，飞走啦！"],
+    "warm": ["芽芽暖和起来啦！"],
+    "lit": ["阳光照到芽芽啦！"],
+    "blow": ["呼——风来啦！"],
+    "thorn": ["哎呀，被刺扎破啦！再来一次！"],
+    "cut": ["咔嚓，剪断啦！"],
+    "mill": ["转起来啦，闸门打开啦！"],
+    "smash": ["砰！撞开啦！"],
+    "k1": ["水总是往低处流。"],
+    "k2": ["石头挡住了路，水会绕着走。"],
+    "k3": ["水静下来以后，水面总是平平的。"],
+    "k4": ["塞子拔掉，被挡住的水就流出来了。"],
+    "k5": ["小水滴汇在一起，就变成了小河。"],
+    "k6": ["杯子装满了，水就会溢出来。"],
+    "k7": ["连在一起的管子里，两边的水面一样高。"],
+    "k8": ["沙子会把水吸进去，水就不见了。"],
+    "k9": ["水从高处落下来，会越落越快。"],
+    "k10": ["植物用根喝水，喝饱了水才会开花。"],
+    "k11": ["冰遇到热，就会化成水。"],
+    "k12": ["冰就是冻起来的水。"],
+    "k13": ["雪化了也是水，一大堆雪只能化出一点点水。"],
+    "k14": ["水被加热会变成水蒸气，飞上天变成云，再变成雨落下来。"],
+    "k15": ["水遇到冷会结成冰，冰是硬硬的。"],
+    "k16": ["种子要暖暖的，才会发芽。"],
+    "k17": ["太阳晒得暖暖的，雪就化成了水。"],
+    "k18": ["水碰到很烫的东西，会变成水蒸气飞走。"],
+    "k19": ["冷会让水结冰，热会让冰化成水。"],
+    "k20": ["有冷有热，水就会在冰、水、水蒸气之间变来变去。"],
+    "k21": ["光是沿着直线走的。"],
+    "k22": ["镜子会把光反射到别的地方。"],
+    "k23": ["云会挡住阳光，留下影子。"],
+    "k24": ["用两面镜子，光就能拐两个弯。"],
+    "k25": ["光能穿过透明的冰，却穿不过石头。"],
+    "k26": ["太阳低低的，影子长长的；太阳高高的，影子短短的。"],
+    "k27": ["阳光里藏着好多颜色，三棱镜能把它们分开。"],
+    "k28": ["阳光照在冰上暖暖的，冰就化了。"],
+    "k29": ["光照到镜子上，斜着进去，就斜着出来。"],
+    "k30": ["植物要有阳光，也要有水，才能长大开花。"],
+    "k31": ["风能把蒲公英的种子吹到很远的地方。"],
+    "k32": ["风把云吹过来，云就把雨下在这里。"],
+    "k33": ["风吹得风车转起来，风车能帮我们干活。"],
+    "k34": ["热空气会往上升，把轻轻的东西也带上去。"],
+    "k35": ["风往哪边吹，东西就往哪边飘。"],
+    "k36": ["风越大，风车转得越快。"],
+    "k37": ["风车转起来，能把井里的水抽上来。"],
+    "k38": ["云里装着好多小水滴，云越多，雨越大。"],
+    "k39": ["蒲公英的种子坐着风，飞到新的地方安家。"],
+    "k40": ["风能推云、转风车，是大自然的好帮手。"],
+    "k41": ["绳子剪断了，东西就会往下掉。"],
+    "k42": ["球会顺着斜坡滚下去，越滚越快。"],
+    "k43": ["跷跷板一边压下去，另一边就会翘起来。"],
+    "k44": ["木头比水轻，会浮在水上。"],
+    "k45": ["把石头放进水里，水面就会升高。"],
+    "k46": ["流动的水能推着水车转起来。"],
+    "k47": ["又重又快的东西，撞上去力气更大。"],
+    "k48": ["重重地压下跷跷板，另一头能把东西弹得高高的。"],
+    "k49": ["一个推着一个，小机关连起来就变成大机器。"],
+    "k50": ["斜坡、水车和闸门连在一起，就成了一台大机器。"]
+  },
+  "en": {
+    "start": ["Help Sprout get a drink!","Dig with your finger!"],
+    "bug": ["You found a ladybug!","Yay, a ladybug!"],
+    "drink": ["Gulp gulp, yummy!","Sprout is drinking!"],
+    "bloom": ["Sprout is blooming!","Wow, a flower!"],
+    "star3": ["All three ladybugs!"],
+    "short": ["Not enough water. Try again!"],
+    "sand": ["Oh no, the sand drank the water!"],
+    "plug": ["Pop! The plug is out!"],
+    "rock": ["Rocks are too hard. Go around!"],
+    "startSun": ["Help Sprout get some sunshine!","Send the sunlight to Sprout!"],
+    "startWind": ["Swipe in the sky to make wind!"],
+    "startFluff": ["Help the dandelion seed fly home!"],
+    "startTool": ["Try out these little machines!"],
+    "melt": ["The ice is melting!"],
+    "freeze": ["The water froze!"],
+    "steam": ["The water turned into steam!"],
+    "warm": ["Sprout is nice and warm!"],
+    "lit": ["Sunshine for Sprout!"],
+    "blow": ["Whoosh! Here comes the wind!"],
+    "thorn": ["Oops, a thorn! Try again!"],
+    "cut": ["Snip! The rope is cut!"],
+    "mill": ["It spins! The gate is open!"],
+    "smash": ["Bang! It broke through!"],
+    "k1": ["Water always flows down."],
+    "k2": ["Water goes around rocks."],
+    "k3": ["Still water has a flat top."],
+    "k4": ["Pull the plug and the water flows out."],
+    "k5": ["Little drops join to make a river."],
+    "k6": ["When it is full, water spills over."],
+    "k7": ["In connected pipes, the water stays level."],
+    "k8": ["Sand soaks up water."],
+    "k9": ["Falling water goes faster and faster."],
+    "k10": ["Plants drink water with their roots."],
+    "k11": ["Ice melts when it gets warm."],
+    "k12": ["Ice is frozen water."],
+    "k13": ["Snow melts into water, but only a little."],
+    "k14": ["Heated water turns to steam, makes clouds, then falls as rain."],
+    "k15": ["Cold water freezes into hard ice."],
+    "k16": ["Seeds need warmth to grow."],
+    "k17": ["Warm sunshine melts the snow."],
+    "k18": ["Very hot things turn water into steam."],
+    "k19": ["Cold makes ice, heat melts it."],
+    "k20": ["Heat and cold change water into ice or steam."],
+    "k21": ["Light travels in straight lines."],
+    "k22": ["Mirrors bounce light."],
+    "k23": ["Clouds block the sunlight."],
+    "k24": ["Two mirrors make light turn twice."],
+    "k25": ["Light passes through clear ice, not rock."],
+    "k26": ["Low sun, long shadows. High sun, short shadows."],
+    "k27": ["Sunlight hides many colors. A prism splits them."],
+    "k28": ["Sunshine warms the ice and melts it."],
+    "k29": ["Light leaves a mirror at the same angle it hits."],
+    "k30": ["Plants need both sunlight and water."],
+    "k31": ["Wind carries dandelion seeds far away."],
+    "k32": ["Wind pushes clouds, and clouds bring rain."],
+    "k33": ["Wind turns the windmill, and it works for us."],
+    "k34": ["Hot air rises and lifts light things."],
+    "k35": ["Things float the way the wind blows."],
+    "k36": ["The stronger the wind, the faster it spins."],
+    "k37": ["A windmill can pump water from a well."],
+    "k38": ["Clouds hold water drops. More clouds, more rain."],
+    "k39": ["Dandelion seeds ride the wind to a new home."],
+    "k40": ["Wind moves clouds and turns mills. It is a big helper."],
+    "k41": ["Cut the rope and things fall down."],
+    "k42": ["A ball rolls down a ramp, faster and faster."],
+    "k43": ["Push one end of a seesaw down, the other goes up."],
+    "k44": ["Wood is lighter than water, so it floats."],
+    "k45": ["Drop stones in water and the water rises."],
+    "k46": ["Flowing water turns a water wheel."],
+    "k47": ["Heavy, fast things hit harder."],
+    "k48": ["A seesaw can launch things high into the air."],
+    "k49": ["One thing pushes the next, like a chain."],
+    "k50": ["Ramps, wheels and gates make a big machine."],
+    "w_water": ["water"],
+    "w_rock": ["rock"],
+    "w_pool": ["pool"],
+    "w_plug": ["plug"],
+    "w_river": ["river"],
+    "w_full": ["full"],
+    "w_pipe": ["pipe"],
+    "w_sand": ["sand"],
+    "w_waterfall": ["waterfall"],
+    "w_flower": ["flower"],
+    "w_ice": ["ice"],
+    "w_melt": ["melt"],
+    "w_snow": ["snow"],
+    "w_steam": ["steam"],
+    "w_freeze": ["freeze"],
+    "w_warm": ["warm"],
+    "w_sun": ["sun"],
+    "w_hot": ["hot"],
+    "w_cold": ["cold"],
+    "w_winter": ["winter"],
+    "w_light": ["light"],
+    "w_mirror": ["mirror"],
+    "w_cloud": ["cloud"],
+    "w_reflect": ["reflect"],
+    "w_clear": ["clear"],
+    "w_shadow": ["shadow"],
+    "w_rainbow": ["rainbow"],
+    "w_angle": ["angle"],
+    "w_plant": ["plant"],
+    "w_wind": ["wind"],
+    "w_rain": ["rain"],
+    "w_windmill": ["windmill"],
+    "w_rise": ["rise"],
+    "w_blow": ["blow"],
+    "w_fast": ["fast"],
+    "w_well": ["well"],
+    "w_drop": ["drop"],
+    "w_seed": ["seed"],
+    "w_valley": ["valley"],
+    "w_fall": ["fall"],
+    "w_roll": ["roll"],
+    "w_seesaw": ["seesaw"],
+    "w_float": ["float"],
+    "w_stone": ["stone"],
+    "w_wheel": ["wheel"],
+    "w_heavy": ["heavy"],
+    "w_lever": ["lever"],
+    "w_chain": ["chain"],
+    "w_machine": ["machine"]
+  }
+};
+// VOICE-END
+const Voice = (() => {
+  const bufs = {}, loaded = {}; let ac = null;
+  function loadLang(lang) {
+    if (!ac || loaded[lang]) return; loaded[lang] = true;
+    for (const g in VOICE[lang]) VOICE[lang][g].forEach((_, i) => {
+      const id = `${lang}/${g}-${i}`;
+      fetch(`voice/${id}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })
+        .then(b => new Promise((res, rej) => ac.decodeAudioData(b, res, rej))).then(buf => { bufs[id] = buf; }).catch(() => {});
+    });
+  }
+  function load(a) { ac = a; loadLang(save.lang); loadLang('en'); }
+  function speak(text, lang) {
+    if (!window.speechSynthesis) return;
+    const u = new SpeechSynthesisUtterance(text); u.lang = lang === 'en' ? 'en-US' : 'zh-CN'; u.rate = 1; u.pitch = 1.25;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  }
+  function play(lang, g, i) {
+    const id = `${lang}/${g}-${i}`;
+    if (bufs[id] && Snd.ready) { Snd.voice(bufs[id]); return; }
+    speak(VOICE[lang][g][i], lang);
+  }
+  return { load, loadLang, play };
+})();
+let sayUntil = 0, sayPri = 0;
+function say(g, pri = 1, lang = save.lang) {
+  const list = VOICE[lang][g]; if (!list || !save.voice) return;
+  const now = performance.now(); if (now < sayUntil && pri <= sayPri) return;
+  sayUntil = now + 1800; sayPri = pri; Voice.play(lang, g, Math.floor(Math.random() * list.length));
+}
+
+// ===================== 画布 =====================
+const cv = $('#cv'), ctx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1;
+const V = { ox: 0, oy: 0, sc: 8, port: false };
+const SAFE = { t: 0, b: 0 };
+function resize() {
+  DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  const s = getComputedStyle($('#safe')); SAFE.t = parseFloat(s.paddingTop) || 0; SAFE.b = parseFloat(s.height) || 0;
+  layout();
+}
+// 这一关最上面要看到第几行（天上的太阳、云、风车、蒲公英也要放得下）
+function topRow(def) {
+  let t = def.surf ?? SURF;
+  for (const o of def.objs || []) { t = Math.min(t, o.y - (o.t === 'cloud' ? 4 : o.t === 'mill' ? o.r + 1 : 3)); if (o.rope) t = Math.min(t, o.rope[1] - 1); if (o.rail) t = Math.min(t, o.rail[1] - 3, o.rail[3] - 3); }
+  if (def.sun) t = Math.min(t, def.sun.y - 3);
+  if (def.goal === 'fluff') t = Math.min(t, 4);
+  return Math.max(-8, t);
+}
+function layout() {
+  // 地面以上至少留 130px 给按钮和芽芽，最高的东西上面留 64px；世界贴着底边放，多出来的高度都是天空
+  V.port = H > W * 1.05;
+  const d = G.def, surf = d ? d.surf ?? SURF : SURF, top = d ? topRow(d) : SURF, avail = H - SAFE.b - SAFE.t;
+  V.sc = Math.max(2, Math.min(W / GW, (avail - 130) / (GH - surf), (avail - 64) / (GH - top)));
+  V.ox = (W - GW * V.sc) / 2; V.oy = H - SAFE.b - GH * V.sc;
+}
+const toS = (x, y) => [V.ox + x * V.sc, V.oy + y * V.sc];
+const toL = (cx, cy) => ({ x: (cx - V.ox) / V.sc, y: (cy - V.oy) / V.sc });
+const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+function rr(c, x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+
+// ---------- 泥土 / 石头 / 沙子的贴图 ----------
+const PX = 10, TW = GW * PX, TH = GH * PX;
+const TEX = (() => {
+  const r = rng(42);
+  const dirt = mk(TW, TH), d = dirt.getContext('2d');
+  let g = d.createLinearGradient(0, SURF * PX, 0, TH); g.addColorStop(0, '#c99058'); g.addColorStop(1, '#94603a'); d.fillStyle = g; d.fillRect(0, 0, TW, TH);
+  for (let k = 0; k < 8; k++) {
+    const y = (SURF + 5 + k * 8.5 + r() * 3) * PX; d.fillStyle = k % 2 ? 'rgba(255,230,190,.08)' : 'rgba(90,50,20,.08)';
+    d.beginPath(); d.moveTo(0, y); for (let x = 0; x <= TW; x += 40) d.lineTo(x, y + Math.sin(x * .008 + k * 2) * PX * .9);
+    d.lineTo(TW, y + PX * 3); d.lineTo(0, y + PX * 3); d.fill();
+  }
+  for (let i = 0; i < 6000; i++) { d.fillStyle = r() < .5 ? 'rgba(80,45,20,.22)' : 'rgba(255,225,180,.16)'; const s = 1 + r() * 2.6; d.fillRect(r() * TW, r() * TH, s, s); }
+  for (let i = 0; i < 150; i++) {
+    const x = r() * TW, y = (SURF + 1.5 + r() * (GH - SURF)) * PX, rx = PX * (.3 + r() * .7), ry = rx * (.55 + r() * .3), a = r() * 3;
+    d.fillStyle = `rgb(${160 + r() * 40 | 0},${128 + r() * 30 | 0},${100 + r() * 25 | 0})`; d.beginPath(); d.ellipse(x, y, rx, ry, a, 0, 7); d.fill();
+    d.fillStyle = 'rgba(255,255,255,.28)'; d.beginPath(); d.ellipse(x - rx * .3, y - ry * .3, rx * .35, ry * .3, a, 0, 7); d.fill();
+  }
+  d.strokeStyle = 'rgba(110,70,30,.35)'; d.lineCap = 'round';
+  for (let i = 0; i < 40; i++) {
+    let x = r() * TW, y = (SURF + 1 + r() * 8) * PX; d.lineWidth = 1 + r() * 1.5; d.beginPath(); d.moveTo(x, y);
+    for (let k = 0; k < 5; k++) { x += (r() - .5) * 14; y += 4 + r() * 6; d.lineTo(x, y); } d.stroke();
+  }
+  const rock = mk(TW, TH), rc = rock.getContext('2d');
+  g = rc.createLinearGradient(0, 0, 0, TH); g.addColorStop(0, '#a9aeb8'); g.addColorStop(1, '#868b96'); rc.fillStyle = g; rc.fillRect(0, 0, TW, TH);
+  for (let i = 0; i < 900; i++) { rc.fillStyle = r() < .5 ? 'rgba(60,64,75,.12)' : 'rgba(255,255,255,.12)'; rc.beginPath(); rc.arc(r() * TW, r() * TH, PX * (.2 + r() * 1.1), 0, 7); rc.fill(); }
+  rc.strokeStyle = 'rgba(55,58,68,.35)'; rc.lineWidth = 1.4;
+  for (let i = 0; i < 60; i++) { let x = r() * TW, y = r() * TH; rc.beginPath(); rc.moveTo(x, y); for (let k = 0; k < 3; k++) { x += (r() - .5) * 30; y += (r() - .5) * 30; rc.lineTo(x, y); } rc.stroke(); }
+  const sand = mk(TW, TH), sc = sand.getContext('2d');
+  sc.fillStyle = '#f0d590'; sc.fillRect(0, 0, TW, TH);
+  for (let i = 0; i < 9000; i++) { sc.fillStyle = r() < .5 ? 'rgba(190,150,70,.35)' : 'rgba(255,250,220,.5)'; sc.fillRect(r() * TW, r() * TH, 1.6, 1.6); }
+  const cave = mk(TW, (GH - SURF) * PX), cc = cave.getContext('2d');
+  g = cc.createLinearGradient(0, 0, 0, cave.height); g.addColorStop(0, '#6d4428'); g.addColorStop(1, '#3e2414'); cc.fillStyle = g; cc.fillRect(0, 0, TW, cave.height);
+  for (let i = 0; i < 300; i++) { cc.fillStyle = r() < .5 ? 'rgba(30,15,5,.18)' : 'rgba(150,100,60,.1)'; cc.beginPath(); cc.ellipse(r() * TW, r() * cave.height, PX * (.4 + r() * 1.6), PX * (.3 + r() * 1), r() * 3, 0, 7); cc.fill(); }
+  return { dirt, rock, sand, cave };
+})();
+
+function shapePath(c, s, grow) {
+  if (s.b) {
+    const [x, y, w, h] = s.b;
+    if (grow) { c.lineWidth = grow * 2 * PX; c.lineJoin = 'round'; c.strokeRect(x * PX, y * PX, w * PX, h * PX); }
+    c.fillRect(x * PX, y * PX, w * PX, h * PX); return;
+  }
+  const r = (s.r + grow) * PX;
+  c.beginPath();
+  if (s.c.length === 1) { c.arc(s.c[0][0] * PX, s.c[0][1] * PX, r, 0, 7); c.fill(); return; }
+  c.lineWidth = r * 2; c.lineCap = 'round'; c.lineJoin = 'round';
+  c.moveTo(s.c[0][0] * PX, s.c[0][1] * PX); for (let i = 1; i < s.c.length; i++) c.lineTo(s.c[i][0] * PX, s.c[i][1] * PX); c.stroke();
+}
+function buildVis(def, th) {
+  const shapes = levelShapes(def), surf = def.surf ?? SURF;
+  const mD = mk(TW, TH), mR = mk(TW, TH), mS = mk(TW, TH);
+  const cD = mD.getContext('2d'), cR = mR.getContext('2d'), cS = mS.getContext('2d');
+  for (const c of [cD, cR, cS]) { c.fillStyle = '#000'; c.strokeStyle = '#000'; }
+  cD.fillRect(0, surf * PX, TW, TH - surf * PX);
+  const add = (c, s) => { c.globalCompositeOperation = 'source-over'; shapePath(c, s, 0); };
+  const del = (c, s) => { c.globalCompositeOperation = 'destination-out'; shapePath(c, s, 0); c.globalCompositeOperation = 'source-over'; };
+  for (const s of shapes) {
+    if (s.k === 'E' || s.k === 'I' || s.k === 'N') { del(cD, s); del(cR, s); del(cS, s); }
+    else if (s.k === 'e') del(cD, s);
+    else if (s.k === 'R') { add(cR, s); del(cD, s); del(cS, s); }
+    else if (s.k === 'S') { add(cS, s); del(cD, s); del(cR, s); }
+    else if (s.k === 'D') { add(cD, s); del(cR, s); del(cS, s); }
+  }
+  for (const b of def.wood || []) { const s = { b }; del(cD, s); del(cR, s); del(cS, s); }
+  const layer = (tex, m) => { const c = mk(TW, TH), x = c.getContext('2d'); x.drawImage(tex, 0, 0); x.globalCompositeOperation = 'destination-in'; x.drawImage(m, 0, 0); x.globalCompositeOperation = 'source-over'; return c; };
+  const v = { dirt: layer(TEX.dirt, mD), sand: layer(TEX.sand, mS) };
+  const dc = v.dirt.getContext('2d'), sc = v.sand.getContext('2d');
+  if (th.tint) { dc.globalCompositeOperation = 'source-atop'; dc.fillStyle = th.tint; dc.fillRect(0, 0, TW, TH); dc.globalCompositeOperation = 'source-over'; }
+  // 挖空的地方边缘加深一点，看起来像洞
+  for (const c of [dc, sc]) {
+    c.globalCompositeOperation = 'source-atop';
+    for (const s of shapes) {
+      if (s.k !== 'E' && s.k !== 'e') continue;
+      c.fillStyle = c.strokeStyle = c === dc ? 'rgba(70,35,10,.2)' : 'rgba(150,100,30,.22)';
+      shapePath(c, s, 1); shapePath(c, s, .5);
+    }
+    c.globalCompositeOperation = 'source-over';
+  }
+  // 草地（只画在有泥土的地方）
+  const r = rng(7), gy = surf * PX, gr = mk(TW, TH), g = gr.getContext('2d');
+  g.fillStyle = th.grass[0]; g.fillRect(0, gy - PX * .3, TW, PX * 1.4);
+  g.fillStyle = th.grass[1]; g.fillRect(0, gy - PX * .3, TW, PX * .55);
+  g.fillStyle = th.grass[2];
+  for (let x = 0; x < TW; x += 6 + r() * 6) { const h = PX * (.6 + r() * 1.1); g.beginPath(); g.moveTo(x, gy); g.lineTo(x + 2 + r() * 3, gy - h); g.lineTo(x + 6, gy); g.fill(); }
+  const keep = mk(TW, TH), kc = keep.getContext('2d'); for (let k = 0; k <= 4; k++) kc.drawImage(mD, 0, -PX * .5 * k);   // 草长在泥土上面一点点
+  g.globalCompositeOperation = 'destination-in'; g.drawImage(keep, 0, 0); g.globalCompositeOperation = 'source-over';
+  dc.drawImage(gr, 0, 0);
+  // 石头：内侧高光 + 外侧影子（石头不会变，画一次就行）
+  const rock = layer(TEX.rock, mR), rk = rock.getContext('2d');
+  const rim = (dx, col) => { const t = mk(TW, TH), c = t.getContext('2d'); c.drawImage(mR, 0, 0); c.globalCompositeOperation = 'destination-out'; c.drawImage(mR, dx, dx); c.globalCompositeOperation = 'source-in'; c.fillStyle = col; c.fillRect(0, 0, TW, TH); rk.drawImage(t, 0, 0); };
+  rim(PX * .45, 'rgba(255,255,255,.45)'); rim(-PX * .45, 'rgba(40,42,52,.45)');
+  v.rock = mk(TW, TH); const vr = v.rock.getContext('2d');
+  vr.shadowColor = 'rgba(25,15,5,.55)'; vr.shadowBlur = PX * 1.2; vr.shadowOffsetY = PX * .3; vr.drawImage(rock, 0, 0);
+  v.hasRock = shapes.some(s => s.k === 'R'); v.hasSand = shapes.some(s => s.k === 'S');
+  v.ice = mk(TW, TH);
+  return v;
+}
+function cutVis(x, y, r) {
+  const vis = G.vis;
+  for (const [cv2, col] of [[vis.dirt, 'rgba(70,35,10,.09)'], [vis.sand, 'rgba(150,100,30,.1)']]) {
+    if (cv2 === vis.sand && !vis.hasSand) continue;
+    const c = cv2.getContext('2d');
+    c.globalCompositeOperation = 'destination-out'; c.beginPath(); c.arc(x * PX, y * PX, r * PX, 0, 7); c.fill();
+    c.globalCompositeOperation = 'source-atop'; c.fillStyle = col; c.beginPath(); c.arc(x * PX, y * PX, (r + .8) * PX, 0, 7); c.fill();
+    c.globalCompositeOperation = 'source-over';
+  }
+}
+function wetVis(cell) {
+  const c = G.vis.sand.getContext('2d'), x = (cell % GW + .5) * PX, y = (Math.floor(cell / GW) + .5) * PX;
+  c.globalCompositeOperation = 'source-atop'; c.fillStyle = 'rgba(140,85,30,.3)'; c.beginPath(); c.arc(x, y, PX * .95, 0, 7); c.fill(); c.globalCompositeOperation = 'source-over';
+}
+
+function drawIceLayer(w) {
+  const c = G.vis.ice.getContext('2d'), g = w.grid;
+  c.clearRect(0, 0, TW, TH);
+  for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
+    const k = g[y * GW + x]; if (k !== ICE && k !== SNOW) continue;
+    const up = y > 0 ? g[(y - 1) * GW + x] : EMPTY, dn = y < GH - 1 ? g[(y + 1) * GW + x] : EMPTY;
+    if (k === ICE) {
+      c.fillStyle = (x + y) % 3 ? '#b9e2fb' : '#acdaf7'; c.fillRect(x * PX, y * PX, PX + .5, PX + .5);
+      if (up !== ICE) { c.fillStyle = 'rgba(255,255,255,.85)'; c.fillRect(x * PX, y * PX, PX + .5, PX * .25); }
+      if ((x * 7 + y * 13) % 11 === 0) { c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x * PX + 2, y * PX + 8); c.lineTo(x * PX + 8, y * PX + 2); c.stroke(); }
+    } else {
+      c.fillStyle = dn !== SNOW ? '#dce9f6' : '#f6faff'; c.fillRect(x * PX, y * PX, PX + .5, PX + .5);
+      if (up !== SNOW) { c.fillStyle = '#ffffff'; c.beginPath(); c.arc(x * PX + PX / 2, y * PX + 2, PX * .62, 0, 7); c.fill(); }
+    }
+  }
+  w.iceDirty = false;
+}
+// ---------- 水：每滴水画一个柔和的小圆，叠起来以后按浓度切出水面 ----------
+const WS = 4, WCW = GW * WS, WCH = GH * WS;
+const wcv = mk(WCW, WCH), wctx = wcv.getContext('2d', { willReadFrequently: true });
+const SPR_R = 1.45 * WS, spr = mk(Math.ceil(SPR_R * 2), Math.ceil(SPR_R * 2));
+{ const g = spr.getContext('2d'), gr = g.createRadialGradient(SPR_R, SPR_R, 0, SPR_R, SPR_R, SPR_R); gr.addColorStop(0, 'rgba(255,255,255,.75)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, spr.width, spr.height); }
+const WTH = 95;
+// 下雨的关：正在往下掉的水滴画成小雨点，不和水面混在一起
+const isRain = (w, i) => w.y[i] - w.ry[i] > .22 && w.y[i] < w.surf;
+function drawRain(w, a) {
+  const u = V.sc; ctx.fillStyle = '#4fa6f0';
+  for (let i = 0; i < w.n; i++) {
+    if (!isRain(w, i)) continue;
+    const [x, y] = toS(w.rx[i] + (w.x[i] - w.rx[i]) * a, w.ry[i] + (w.y[i] - w.ry[i]) * a);
+    ctx.beginPath(); ctx.moveTo(x, y - u * .9); ctx.quadraticCurveTo(x + u * .45, y, x, y + u * .35); ctx.quadraticCurveTo(x - u * .45, y, x, y - u * .9); ctx.fill();
+  }
+}
+function drawWater(w, a) {
+  if (!w.n) return;
+  wctx.clearRect(0, 0, WCW, WCH); wctx.globalCompositeOperation = 'lighter';
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  const rain = w.clouds.some(c => c.full || c.catch);
+  for (let i = 0; i < w.n; i++) {
+    if (rain && isRain(w, i)) continue;
+    const px = (w.rx[i] + (w.x[i] - w.rx[i]) * a) * WS, py = (w.ry[i] + (w.y[i] - w.ry[i]) * a) * WS;
+    wctx.drawImage(spr, px - SPR_R, py - SPR_R);
+    if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (py > y1) y1 = py;
+  }
+  wctx.globalCompositeOperation = 'source-over';
+  const bx = Math.max(0, Math.floor(x0 - SPR_R - 1)), by = Math.max(0, Math.floor(y0 - SPR_R - 1));
+  const bw = Math.min(WCW, Math.ceil(x1 + SPR_R + 1)) - bx, bh = Math.min(WCH, Math.ceil(y1 + SPR_R + 1)) - by;
+  if (bw <= 0 || bh <= 0) return;
+  const img = wctx.getImageData(bx, by, bw, bh), d = img.data;
+  for (let i = 3; i < d.length; i += 4) {
+    const al = d[i];
+    if (al < WTH) { d[i] = 0; continue; }
+    if (al < WTH + 30) { d[i - 3] = 205; d[i - 2] = 240; d[i - 1] = 255; d[i] = 240; }
+    else { d[i - 3] = 64; d[i - 2] = 166; d[i - 1] = 240; d[i] = 228; }
+  }
+  wctx.putImageData(img, bx, by);
+  ctx.drawImage(wcv, V.ox, V.oy, GW * V.sc, GH * V.sc);
+}
+
+// ===================== 游戏状态 =====================
+const G = { mode: 'title', L: 1, def: null, w: null, vis: null, time: 0, acc: 0, alpha: 0, paused: false, slow: false,
+  won: false, winStep: 0, winT: 0, winShown: false, stars: 0, failed: false, failT: 0, failShown: false, bloomT: -1,
+  log: [], rlog: null, ri: 0, replayStop: 0, idle: 0, hintT: -1, tut: false, drinkT: 0, saidDrink: false, saidSand: false, rockSaid: 0,
+  fx: [], ptrs: new Map(), ghost: null, said: {}, litT: 0 };
+
+function startGroup(d) {
+  if (d.goal === 'fluff') return 'startFluff';
+  if (d.light && !d.need) return 'startSun';
+  if (d.wind) return 'startWind';
+  return worldOf(LEVELS.indexOf(d) + 1) === 4 ? 'startTool' : 'start';
+}
+function startLevel(L, replay) {
+  save.world = worldOf(L);
+  G.L = L; G.def = LEVELS[L - 1]; G.w = makeWorld(G.def); G.th = WORLDS[worldOf(L)].th; G.vis = buildVis(G.def, G.th);
+  Object.assign(G, { acc: 0, alpha: 0, paused: false, won: false, winT: 0, winShown: false, failed: false, failT: 0, failShown: false, bloomT: -1,
+    idle: 0, drinkT: 0, saidDrink: false, saidSand: false, fx: [], ghost: null, said: {}, litT: 0, wasLit: false });
+  G.ptrs.clear(); layout();
+  if (replay) { G.mode = 'replay'; G.rlog = G.log.slice(); G.ri = 0; G.replayStop = G.winStep + 110; G.hintT = -1; }
+  else { G.mode = 'play'; G.log = []; G.slow = false; G.tut = (L - 1) % 10 === 0 && !save.stars[L]; G.hintT = G.tut ? 0 : -1; say(startGroup(G.def), 2); }
+  showScreen(null); syncHud();
+}
+function sayOnce(g, pri = 3) { if (G.said[g] || G.mode !== 'play') return; G.said[g] = true; say(g, pri); }
+function syncHud() {
+  document.body.classList.toggle('playing', G.mode === 'play' || G.mode === 'replay');
+  document.body.classList.toggle('replay', G.mode === 'replay');
+  $('#slowBtn').classList.toggle('on', G.slow);
+}
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
+}
+let toastT = 0;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 1600); }
+
+// ---------- 手指 ----------
+// 每个动作都记进 G.log（[步数, 种类, ...]，种类见 applyAction），慢动作回放时按步数重放
+function act(e) {
+  const w = G.w, ev = [w.step, ...e], r = applyAction(w, ev);
+  if (r && G.mode === 'play') { G.log.push(ev); G.idle = 0; G.hintT = -1; if (G.tut) G.tut = false; }
+  return r;
+}
+function inWorld(p) { return p.x >= 0 && p.x < GW && p.y >= 0 && p.y < GH; }
+function woodAt(p) {   // 只有没标记的木塞可以点
+  const w = G.w; for (let k = 0; k < w.wood.length; k++) {
+    const wd = w.wood[k]; if (wd.gone || wd.f) continue; const [x, y, bw, bh] = wd.b;
+    if (p.x > x - 1.5 && p.x < x + bw + 1.5 && p.y > y - 1.5 && p.y < y + bh + 1.5) return k;
+  }
+  return -1;
+}
+// 手指按到了哪个能动的物件：镜子（转）或者有轨道的物件（拖）
+function grabAt(p) {
+  let best = null, bd = 0;
+  for (const o of G.w.objs) {
+    let d;
+    if (o.t === 'mirror') d = Math.hypot(p.x - o.x, p.y - o.y) - (o.len / 2 + 2);
+    else if (o.rail) d = o.t === 'cloud' ? Math.max(Math.abs(p.x - o.x) - o.w / 2 - 1, Math.abs(p.y - o.y) - 4) : Math.hypot(p.x - o.x, p.y - o.y) - (o.t === 'sun' ? 6 : 4.2);
+    else continue;
+    if (d < bd) { bd = d; best = o; }
+  }
+  return best;
+}
+function doDig(x, y) {
+  const w = G.w, c = act([0, x, y]);
+  if (c) { cutVis(x, y, SIM.DIG_R); Snd.dig(); crumbs(x, y, 2); }
+  else if (cellAt(w, x, y) === ROCK) {
+    Snd.clink(); spark(x, y);
+    if (G.time - G.rockSaid > 9) { G.rockSaid = G.time; say('rock', 3); }
+  }
+}
+function doWood(k) {
+  const w = G.w; if (!act([1, k])) return;
+  woodFx(w.wood[k].b); Snd.wood(); say('plug', 3);
+}
+const segX = (ax, ay, bx, by, cx, cy, dx, dy) => {   // 两条线段相交吗
+  const d = (bx - ax) * (dy - cy) - (by - ay) * (dx - cx); if (!d) return false;
+  const t = ((cx - ax) * (dy - cy) - (cy - ay) * (dx - cx)) / d, u = ((cx - ax) * (by - ay) - (cy - ay) * (bx - ax)) / d;
+  return t >= 0 && t <= 1 && u >= 0 && u <= 1;
+};
+function swipe(pt, p) {
+  const w = G.w, prev = pt.prev;
+  for (const b of w.balls) if (b.rope && segX(prev.x, prev.y, p.x, p.y, b.rope[0], b.rope[1], b.x, b.y)) { act([5, b.k]); }
+  const dx = p.x - prev.x, dy = p.y - prev.y, d = Math.hypot(dx, dy), n = Math.max(1, Math.ceil(d / .6));
+  const now = performance.now();
+  if (G.def.wind && cellAt(w, p.x, p.y) === EMPTY && p.y < w.surf) {   // 在天空划：吹风
+    const dt = Math.max(8, now - pt.gt), ddx = p.x - pt.gp.x, ddy = p.y - pt.gp.y, L = Math.hypot(ddx, ddy);
+    if (L >= 1.5 || dt > 60) {
+      let vx = ddx * 16.67 / dt, vy = ddy * 16.67 / dt; const m = Math.hypot(vx, vy);
+      if (m > 4) { vx *= 4 / m; vy *= 4 / m; }
+      if (m > .25) {   // 沿着手指划过的路，每隔两格吹一小股风（手指快，事件少的时候也不会漏掉）
+        const k = Math.min(16, Math.max(1, Math.round(L / 2.2)));
+        for (let i = 1; i <= k; i++) { const qx = pt.gp.x + ddx * i / k, qy = pt.gp.y + ddy * i / k; act([4, qx, qy, vx, vy]); if (i === k || i % 3 === 0) G.fx.push({ k: 'wind', x: qx, y: qy, vx, vy, life: .7, t: 0 }); }
+        Snd.whoosh(Math.min(4, m) / 2.5);
+      }
+      pt.gp = p; pt.gt = now;
+    }
+  } else { for (let i = 1; i <= n; i++) { const q = { x: prev.x + dx * i / n, y: prev.y + dy * i / n }; if (inWorld(q)) doDig(q.x, q.y); } pt.gp = p; pt.gt = now; }
+  pt.prev = p;
+}
+cv.addEventListener('pointerdown', e => {
+  Snd.unlock();
+  if (G.mode !== 'play' || G.paused || G.won || G.failed) return;
+  e.preventDefault();
+  try { cv.setPointerCapture(e.pointerId); } catch (er) {}
+  const p = toL(e.clientX, e.clientY), now = performance.now();
+  const k = woodAt(p);
+  if (k >= 0) { doWood(k); G.ptrs.set(e.pointerId, null); return; }
+  const o = grabAt(p);
+  if (o && o.t === 'mirror') { G.ptrs.set(e.pointerId, { k: 'rot', o, a0: o.a, ang0: Math.atan2(p.y - o.y, p.x - o.x), p0: p, moved: false }); Snd.click(); return; }
+  if (o) { G.ptrs.set(e.pointerId, { k: 'drag', o, offx: o.x - p.x, offy: o.y - p.y, lx: o.x, ly: o.y }); Snd.click(); return; }
+  const pt = { k: 'swipe', prev: p, gp: p, gt: now };
+  G.ptrs.set(e.pointerId, pt);
+  if (!(G.def.wind && cellAt(G.w, p.x, p.y) === EMPTY && p.y < G.w.surf) && inWorld(p)) doDig(p.x, p.y);
+});
+cv.addEventListener('pointermove', e => {
+  if (!G.ptrs.has(e.pointerId)) return;
+  const pt = G.ptrs.get(e.pointerId); if (!pt || G.mode !== 'play' || G.won || G.failed) return;
+  const p = toL(e.clientX, e.clientY);
+  if (pt.k === 'swipe') swipe(pt, p);
+  else if (pt.k === 'drag') {
+    const o = pt.o, [x, y] = projRail(o, p.x + pt.offx, p.y + pt.offy);
+    if (Math.hypot(x - pt.lx, y - pt.ly) > .15) { act([2, o.k, x, y]); pt.lx = x; pt.ly = y; }
+  } else if (pt.k === 'rot') {
+    const o = pt.o; if (Math.hypot(p.x - pt.p0.x, p.y - pt.p0.y) > 1) pt.moved = true;
+    if (!pt.moved || Math.hypot(p.x - o.x, p.y - o.y) < 1.2) return;
+    const da = (Math.atan2(p.y - o.y, p.x - o.x) - pt.ang0) * 180 / Math.PI, a = ((Math.round((pt.a0 + da) / 5) * 5) % 180 + 180) % 180;
+    if (a !== o.a) { act([3, o.k, a]); Snd.clack(); }
+  }
+});
+const endPtr = e => {
+  const pt = G.ptrs.get(e.pointerId); G.ptrs.delete(e.pointerId);
+  if (pt && pt.k === 'rot' && !pt.moved && G.mode === 'play' && !G.won) { act([3, pt.o.k, (pt.o.a + 15) % 180]); Snd.clack(); }   // 点一下镜子：转 15°
+};
+cv.addEventListener('pointerup', endPtr); cv.addEventListener('pointercancel', endPtr);
+
+// ---------- 小特效 ----------
+function crumbs(x, y, n) { for (let i = 0; i < n; i++) G.fx.push({ k: 'crumb', x: x + (Math.random() - .5) * 4, y: y + (Math.random() - .5) * 4, vx: (Math.random() - .5) * 6, vy: -Math.random() * 6, life: .6, t: 0, s: .3 + Math.random() * .35 }); }
+function spark(x, y) { for (let i = 0; i < 5; i++) { const a = Math.random() * 6.28; G.fx.push({ k: 'spark', x, y, vx: Math.cos(a) * 14, vy: Math.sin(a) * 14, life: .3, t: 0 }); } }
+function woodFx(b) {
+  const [x, y, w, h] = b;
+  for (let i = 0; i < 4; i++) G.fx.push({ k: 'plank', x: x + w * (i % 2 ? .7 : .3), y: y + h * (i < 2 ? .3 : .7), vx: (i % 2 ? 1 : -1) * (8 + Math.random() * 8), vy: -14 - Math.random() * 8, rot: 0, vr: (Math.random() - .5) * 10, w: w * .5, h: Math.min(h, w) * .45, life: 1.4, t: 0 });
+}
+function bugFly(b, i) { const [sx, sy] = toS(b.x, b.y); G.fx.push({ k: 'fly', sx, sy, i, life: 1.0, t: 0 }); for (let k = 0; k < 8; k++) { const a = k / 8 * 6.28; G.fx.push({ k: 'star', x: b.x, y: b.y, vx: Math.cos(a) * 9, vy: Math.sin(a) * 9, life: .6, t: 0 }); } }
+function puff(k, x, y, n, sp) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28; G.fx.push({ k, x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - (k === 'steam' ? 5 : 0), life: k === 'steam' ? 1.4 : .7, t: 0, s: .5 + Math.random() * .6 }); } }
+function petals() {
+  const d = G.def, f = FLOWERS[d.f];
+  for (let i = 0; i < 26; i++) { const a = -Math.PI / 2 + (Math.random() - .5) * 2.4, s = 14 + Math.random() * 20; G.fx.push({ k: 'petal', x: d.seed[0], y: G.w.surf - 9, vx: Math.cos(a) * s, vy: Math.sin(a) * s, rot: Math.random() * 6, vr: (Math.random() - .5) * 8, c: i % 3 ? f.c : '#fff7a8', life: 2.2, t: 0 }); }
+}
+function updFx(dt) {
+  for (const f of G.fx) {
+    f.t += dt;
+    if (f.k === 'crumb' || f.k === 'plank' || f.k === 'petal') { f.vy += (f.k === 'petal' ? 12 : 60) * dt; if (f.k === 'petal') { f.vx *= .98; f.vy = Math.min(f.vy, 6); } f.x += f.vx * dt; f.y += f.vy * dt; if (f.rot != null) f.rot += f.vr * dt; }
+    else if (f.k === 'spark' || f.k === 'star' || f.k === 'drip' || f.k === 'flake') { f.x += f.vx * dt; f.y += f.vy * dt; f.vx *= .9; f.vy *= .9; }
+    else if (f.k === 'steam') { f.x += f.vx * dt; f.y += f.vy * dt; f.vx *= .95; f.vy = f.vy * .97 - 3 * dt; }
+    else if (f.k === 'wind') { f.x += f.vx * dt * 20; f.y += f.vy * dt * 20; }
+  }
+  G.fx = G.fx.filter(f => f.t < f.life);
+}
+
+// ---------- 每一步之后 ----------
+function afterStep() {
+  const w = G.w;
+  let nSteam = 0, nMelt = 0;
+  for (const e of w.ev) {
+    switch (e.t) {
+      case 'bug': bugFly(e.b, w.bugs.indexOf(e.b)); Snd.bug(); say('bug', 3); break;
+      case 'sand': wetVis(e.c); Snd.sand(); if (!G.saidSand && G.mode === 'play') { G.saidSand = true; say('sand', 4); } break;
+      case 'melt': if (nMelt++ < 3) puff('drip', e.x, e.y, 2, 4); Snd.melt(); sayOnce('melt'); break;
+      case 'freeze': puff('flake', e.x, e.y, 3, 5); Snd.freeze(); sayOnce('freeze'); break;
+      case 'steam': if (nSteam++ < 2) puff('steam', e.x, e.y, 1, 2); Snd.steam(); sayOnce('steam'); break;
+      case 'warm': puff('star', w.seed.x, w.seed.y, 8, 9); Snd.shine(); sayOnce('warm', 4); break;
+      case 'fly': Snd.whoosh(1.5); sayOnce('blow'); break;
+      case 'thorn': puff('spark', e.x, e.y, 8, 14); Snd.pop(); say('thorn', 4); break;
+      case 'home': puff('star', e.x, e.y, 6, 8); Snd.whoosh(.6); break;
+      case 'plant': puff('star', G.def.target[0], G.def.target[1], 10, 10); break;
+      case 'mill': Snd.gate(); if (e.m.gate != null) woodFx(w.wood[e.m.gate].b); sayOnce('mill', 4); break;
+      case 'smash': woodFx(w.wood[e.k].b); Snd.wood(); sayOnce('smash'); break;
+      case 'thud': Snd.thud(e.s); break;
+      case 'cut': Snd.snip(); puff('spark', e.b.x, e.b.y - 3, 4, 8); sayOnce('cut'); break;
+      case 'clack': Snd.clack(); break;
+    }
+  }
+  w.ev.length = 0;
+  if (w.lit && !G.wasLit) { Snd.shine(); sayOnce('lit', 4); } G.wasLit = w.lit; if (w.lit) G.litT = .3;
+  if (w.drank) { G.drinkT = .5; Snd.drink(); if (!G.saidDrink) { G.saidDrink = true; say('drink', 2); } }
+  if (!G.won && isWon(w)) {
+    G.won = true; G.winStep = w.step; G.stars = w.bugs.filter(b => b.got).length; G.bloomT = 0; G.winT = 0;
+    Snd.win(); petals();
+    if (G.mode === 'play') say(G.stars === 3 ? 'star3' : 'bloom', 5);
+  }
+  if (!G.won && !G.failed && G.mode === 'play' && G.def.need && waterLeft(w) < G.def.need) { G.failed = true; G.failT = 0; }
+}
+function applyReplay() {
+  const w = G.w;
+  while (G.ri < G.rlog.length && G.rlog[G.ri][0] <= w.step) {
+    const e = G.rlog[G.ri++], r = applyAction(w, e);
+    if (e[1] === 0) { if (r) cutVis(e[2], e[3], SIM.DIG_R); G.ghost = { x: e[2], y: e[3], t: G.time }; }
+    else if (e[1] === 1) { woodFx(w.wood[e[2]].b); Snd.wood(); const [x, y, bw, bh] = w.wood[e[2]].b; G.ghost = { x: x + bw / 2, y: y + bh / 2, t: G.time }; }
+    else if (e[1] === 2 || e[1] === 3) { const o = w.objs[e[2]]; G.ghost = { x: o.x, y: o.y, t: G.time }; }
+    else if (e[1] === 4) { G.ghost = { x: e[2], y: e[3], t: G.time }; G.fx.push({ k: 'wind', x: e[2], y: e[3], vx: e[4], vy: e[5], life: .7, t: 0 }); }
+    else if (e[1] === 5) { const b = w.objs[e[2]]; G.ghost = { x: b.x, y: b.y - 4, t: G.time }; }
+  }
+}
+function endReplay() { G.mode = 'play'; G.won = true; G.winShown = true; syncHud(); showWin(false); }
+
+// ===================== 主循环 =====================
+let last = performance.now();
+function loop(ts) {
+  requestAnimationFrame(loop);
+  const dt = Math.min(.05, Math.max(0, (ts - last) / 1000)); last = ts; G.time += dt;
+  try { update(dt); draw(); } catch (e) { console.error(e); }
+}
+function update(dt) {
+  if ((G.mode === 'play' || G.mode === 'replay') && !G.paused) {
+    const ff = G.mode === 'replay' && G.rlog.length && G.w.step < G.rlog[0][0] - 25;   // 回放：第一下之前快进
+    const sp = ff ? 6 : G.mode === 'replay' || G.slow ? .3 : 1;
+    G.acc += dt * 60 * sp; let k = 0;
+    while (G.acc >= 1) {
+      if (G.mode === 'replay') applyReplay();
+      stepWorld(G.w); afterStep(); G.acc -= 1;
+      if (++k >= (ff ? 8 : 4)) { G.acc = 0; break; }
+    }
+    G.alpha = G.acc;
+    G.drinkT = Math.max(0, G.drinkT - dt);
+    if (G.bloomT >= 0) G.bloomT += dt;
+    if (G.mode === 'play') {
+      if (!G.won && !G.failed) { G.idle += dt; if (G.hintT < 0 && G.idle > 15) G.hintT = 0; }
+      if (G.hintT >= 0) G.hintT += dt;
+      if (G.won && !G.winShown) {
+        G.winT += dt;
+        if (G.winT > 2.6) {   // 开花以后 2.6 秒内碰到的小瓢虫也算
+          G.winShown = true; G.stars = G.w.bugs.filter(b => b.got).length;
+          const prev = save.stars[G.L]; if (prev == null || G.stars > prev) { save.stars[G.L] = G.stars; persist(); }
+          showWin(true);
+        }
+      }
+      if (G.failed && !G.failShown) { G.failT += dt; if (G.failT > 1.6) { G.failShown = true; showFail(); } }
+    } else if (G.w.step >= G.replayStop) endReplay();
+  }
+  updFx(dt);
+  Snd.music();
+}
+
+// ===================== 画 =====================
+function drawSky(surfY, th = WORLDS[0].th, plain = false) {
+  const g = ctx.createLinearGradient(0, 0, 0, surfY); g.addColorStop(0, th.sky[0]); g.addColorStop(1, th.sky[1]);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, surfY + 2);
+  const t = G.time, u = Math.max(6, Math.min(W, H) / 80);
+  // 远处的背景（淡淡的，不挡东西）
+  ctx.save();
+  if (th.bg === 'snow') {
+    ctx.fillStyle = 'rgba(150,180,220,.35)';
+    ctx.beginPath(); ctx.moveTo(0, surfY); for (let k = 0; k <= 8; k++) { const x = k / 8 * W; ctx.lineTo(x - W / 16, surfY - u * (5 + (k * 37 % 7))); ctx.lineTo(x, surfY - u * 2); } ctx.lineTo(W, surfY); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.75)';
+    for (let k = 0; k < 40; k++) { const x = (k * 97.3 + t * 9 * (1 + k % 3)) % W, y = (k * 53.1 + t * 22 * (1 + k % 2)) % Math.max(1, surfY); ctx.beginPath(); ctx.arc(x, y, u * (.15 + (k % 3) * .08), 0, 7); ctx.fill(); }
+  } else if (th.bg === 'forest') {
+    for (let k = 0; k < 14; k++) {
+      const x = (k + .5) / 14 * W + Math.sin(k * 3) * u * 3, h = u * (6 + (k * 29 % 5)), r = u * (2.6 + (k * 13 % 3) * .5);
+      ctx.fillStyle = 'rgba(90,120,60,.14)'; ctx.fillRect(x - u * .4, surfY - h, u * .8, h);
+      ctx.fillStyle = 'rgba(70,130,60,.16)'; ctx.beginPath(); ctx.arc(x, surfY - h, r, 0, 7); ctx.arc(x - r * .7, surfY - h + r * .5, r * .7, 0, 7); ctx.arc(x + r * .7, surfY - h + r * .5, r * .7, 0, 7); ctx.fill();
+    }
+  } else if (th.bg === 'hills') {
+    ctx.fillStyle = 'rgba(110,180,90,.3)'; ctx.beginPath(); ctx.moveTo(0, surfY);
+    for (let x = 0; x <= W; x += 20) ctx.lineTo(x, surfY - u * (2.5 + 1.8 * Math.sin(x / W * 7 + 1)));
+    ctx.lineTo(W, surfY); ctx.fill();
+  } else if (th.bg === 'shed') {
+    ctx.strokeStyle = 'rgba(140,90,45,.16)'; ctx.lineWidth = 2;
+    for (let x = u * 6; x < W; x += u * 6) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, surfY); ctx.stroke(); }
+    ctx.fillStyle = 'rgba(140,90,45,.25)'; for (let x = u * 3; x < W; x += u * 6) for (let y = u * 4; y < surfY; y += u * 14) { ctx.beginPath(); ctx.arc(x + u * 3, y, u * .25, 0, 7); ctx.fill(); }
+  }
+  ctx.restore();
+  if (plain) return;
+  // 装饰的太阳和云（关卡里自己有太阳或者云时不画，免得分不清）
+  const sx = W * .2, sy = Math.min(surfY * .45, u * 7);
+  ctx.fillStyle = 'rgba(255,236,140,.35)'; ctx.beginPath(); ctx.arc(sx, sy, u * 4.2 + Math.sin(t * 2) * u * .3, 0, 7); ctx.fill();
+  ctx.fillStyle = '#ffd84a'; ctx.beginPath(); ctx.arc(sx, sy, u * 3, 0, 7); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.9)';
+  for (let i = 0; i < 3; i++) {
+    const cx = ((t * (8 + i * 4) + i * W * .4) % (W + u * 30)) - u * 15, cy = sy * (.7 + i * .35);
+    for (const [ox, oy, r] of [[0, 0, 2.6], [2.6, -1, 3.2], [5.4, 0, 2.4], [2.6, .8, 2.4]]) { ctx.beginPath(); ctx.arc(cx + ox * u, cy + oy * u, r * u, 0, 7); ctx.fill(); }
+  }
+}
+function draw() {
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  if (!G.w || G.mode === 'title' || G.mode === 'select') { drawTitle(); return; }
+  const u = V.sc, w = G.w, surfY = V.oy + w.surf * u, d = G.def;
+  drawSky(surfY, G.th, !!(w.sun || w.clouds.length || d.wind));
+  if (V.port && surfY > SAFE.t + 260 && topRow(d) >= w.surf - 2) {
+    ctx.font = `600 18px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(40,90,140,.55)'; ctx.fillText(save.lang === 'en' ? '🔄 Turn sideways for a bigger garden' : '🔄 把平板横过来，花园更大', W / 2, surfY * .55);
+  }
+  // 世界外面接着画泥土
+  ctx.fillStyle = '#a5703f'; ctx.fillRect(0, surfY, V.ox + 1, H - surfY); ctx.fillRect(V.ox + GW * u - 1, surfY, W, H - surfY);
+  ctx.drawImage(TEX.cave, V.ox, surfY, GW * u, (GH - w.surf) * u);
+  if (w.sun) drawSun(w.sun);
+  drawRails();
+  drawWater(w, G.alpha);
+  if (w.clouds.some(c => c.full || c.catch)) drawRain(w, G.alpha);
+  ctx.drawImage(G.vis.dirt, V.ox, V.oy, GW * u, GH * u);
+  if (G.vis.hasSand) ctx.drawImage(G.vis.sand, V.ox, V.oy, GW * u, GH * u);
+  if (G.vis.hasRock) ctx.drawImage(G.vis.rock, V.ox, V.oy, GW * u, GH * u);
+  if (w.thermo) { if (w.iceDirty) drawIceLayer(w); ctx.drawImage(G.vis.ice, V.ox, V.oy, GW * u, GH * u); }
+  if (V.ox > 1) { ctx.fillStyle = G.th.grass[0]; ctx.fillRect(0, surfY - u * .3, V.ox, u * 1.4); ctx.fillRect(V.ox + GW * u, surfY - u * .3, W, u * 1.4); }
+  if (V.oy + GH * u < H) { ctx.fillStyle = '#94603a'; ctx.fillRect(0, V.oy + GH * u, W, H); }
+  drawDrains();
+  drawWood();
+  drawObjs();
+  if (w.sun) drawRays(w);
+  if (d.goal !== 'fluff') drawRoots();
+  if (d.goal === 'fluff' && !w.fluffDone) drawTarget(); else drawPlant(...toS(d.seed[0], w.surf), u * 1.5, plantState());
+  for (const f of w.fluffs) drawFluff(f);
+  drawBugs();
+  drawFx();
+  if (G.slow || (G.mode === 'replay' && !(G.rlog.length && G.w.step < G.rlog[0][0] - 25))) drawArrows();
+  if (G.mode === 'replay' && G.ghost && G.time - G.ghost.t < .6) {
+    const [gx, gy] = toS(G.ghost.x, G.ghost.y); ctx.globalAlpha = 1 - (G.time - G.ghost.t) / .6;
+    ctx.font = `${u * 4}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText('👆', gx, gy - u * .6); ctx.globalAlpha = 1;
+  }
+  drawHint();
+  drawHud();
+}
+function drawWood() {
+  const u = V.sc;
+  for (const wd of G.w.wood) {
+    if (wd.gone) continue;
+    const [x, y, bw, bh] = wd.b, [sx, sy] = toS(x, y), ww = bw * u, hh = bh * u, f = wd.f;
+    ctx.save();
+    rr(ctx, sx, sy, ww, hh, u * .8); ctx.fillStyle = f === 'p' ? '#dcb27a' : '#d0904f'; ctx.fill();
+    ctx.lineWidth = u * .4; ctx.strokeStyle = '#7a4a20'; ctx.stroke(); ctx.clip();
+    if (f === 'p') {   // 软木塞：点点花纹
+      ctx.fillStyle = 'rgba(122,74,32,.35)'; for (let i = 0; i < bw * bh * 1.5; i++) { ctx.beginPath(); ctx.arc(sx + ((i * 37) % 100) / 100 * ww, sy + ((i * 61) % 100) / 100 * hh, u * .18, 0, 7); ctx.fill(); }
+    } else {
+      ctx.strokeStyle = 'rgba(122,74,32,.6)'; ctx.lineWidth = u * .25;
+      const vert = bw > bh;
+      for (let k = 2.2; k < (vert ? bw : bh); k += 2.2) { ctx.beginPath(); if (vert) { ctx.moveTo(sx + k * u, sy); ctx.lineTo(sx + k * u, sy + hh); } else { ctx.moveTo(sx, sy + k * u); ctx.lineTo(sx + ww, sy + k * u); } ctx.stroke(); }
+    }
+    if (f === 'h') {   // 薄木板：有裂纹，撞得够重才会断
+      ctx.strokeStyle = 'rgba(70,40,15,.7)'; ctx.lineWidth = u * .2; ctx.beginPath();
+      const cx = sx + ww / 2, cy = sy + hh / 2; ctx.moveTo(cx - ww * .3, cy - hh * .3); ctx.lineTo(cx, cy); ctx.lineTo(cx + ww * .2, cy - hh * .1); ctx.moveTo(cx, cy); ctx.lineTo(cx - ww * .05, cy + hh * .35); ctx.stroke();
+    }
+    if (f === 'g') {   // 闸门：铁条
+      ctx.fillStyle = '#6f7b88';
+      if (bh > bw) for (const k of [.25, .7]) ctx.fillRect(sx, sy + hh * k, ww, u * .7); else for (const k of [.25, .7]) ctx.fillRect(sx + ww * k, sy, u * .7, hh);
+    }
+    if (!f) { ctx.fillStyle = '#5b4a3a'; for (const [ax, ay] of [[.8, .8], [bw - .8, .8], [.8, bh - .8], [bw - .8, bh - .8]]) { ctx.beginPath(); ctx.arc(sx + ax * u, sy + ay * u, u * .3, 0, 7); ctx.fill(); } }
+    ctx.restore();
+    if (!f) { rr(ctx, sx, sy, ww, hh, u * .8); ctx.lineWidth = u * .35; ctx.strokeStyle = `rgba(255,240,140,${.35 + .35 * Math.sin(G.time * 4)})`; ctx.stroke(); }
+  }
+}
+function drawDrains() {
+  const u = V.sc;
+  for (const [x, y, bw, bh] of G.def.drain || []) {
+    const [sx, sy] = toS(x, y), g = ctx.createLinearGradient(0, sy, 0, sy + bh * u * 1.5);
+    g.addColorStop(0, 'rgba(30,18,8,.85)'); g.addColorStop(1, 'rgba(30,18,8,0)');
+    ctx.fillStyle = g; ctx.fillRect(sx, sy, bw * u, bh * u * 1.5);
+  }
+}
+function drawRails() {
+  const u = V.sc, moved = G.log.some(e => e[1] === 2);
+  ctx.save(); ctx.lineCap = 'round';
+  for (const o of G.w.objs) {
+    if (!o.rail) continue;
+    const [ax, ay] = toS(o.rail[0], o.rail[1]), [bx, by] = toS(o.rail[2], o.rail[3]);
+    ctx.setLineDash([u * .2, u * 1.1]); ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = u * .45;
+    ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = 'rgba(255,255,255,.7)'; for (const [x, y] of [[ax, ay], [bx, by]]) { ctx.beginPath(); ctx.arc(x, y, u * .45, 0, 7); ctx.fill(); }
+    if (!moved && G.mode === 'play') {   // 还没拖过：一圈一圈提示“我可以拖”
+      const [x, y] = toS(o.x, o.y), k = (G.time * .8) % 1;
+      ctx.strokeStyle = `rgba(255,240,140,${.8 * (1 - k)})`; ctx.lineWidth = u * .35; ctx.beginPath(); ctx.arc(x, y, u * (3 + k * 3), 0, 7); ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+function groundBelow(x, y) { for (let yy = Math.max(0, Math.floor(y)); yy < GH; yy++) if (cellAt(G.w, x, yy + .5) !== EMPTY) return yy; return GH; }
+function drawSun(s) {
+  const u = V.sc, [x, y] = toS(s.x, s.y), t = G.time;
+  ctx.save(); ctx.translate(x, y);
+  ctx.fillStyle = 'rgba(255,230,120,.35)'; ctx.beginPath(); ctx.arc(0, 0, u * (4.2 + Math.sin(t * 2) * .3), 0, 7); ctx.fill();
+  ctx.strokeStyle = '#ffc93c'; ctx.lineWidth = u * .5; ctx.lineCap = 'round';
+  for (let k = 0; k < 10; k++) { const a = k / 10 * 6.283 + t * .3; ctx.beginPath(); ctx.moveTo(Math.cos(a) * u * 3.4, Math.sin(a) * u * 3.4); ctx.lineTo(Math.cos(a) * u * 4.4, Math.sin(a) * u * 4.4); ctx.stroke(); }
+  ctx.fillStyle = '#ffd84a'; ctx.beginPath(); ctx.arc(0, 0, u * 2.8, 0, 7); ctx.fill();
+  ctx.fillStyle = '#8a5a1c'; for (const sx of [-1, 1]) { ctx.beginPath(); ctx.arc(sx * u, -u * .3, u * .28, 0, 7); ctx.fill(); }
+  ctx.strokeStyle = '#8a5a1c'; ctx.lineWidth = u * .25; ctx.beginPath(); ctx.arc(0, u * .2, u * .9, .2 * Math.PI, .8 * Math.PI); ctx.stroke();
+  ctx.restore();
+}
+function drawRays(w) {
+  const u = V.sc, many = w.rays.length > 8, fl = .85 + .15 * Math.sin(G.time * 5);
+  ctx.save(); ctx.lineCap = 'round';
+  const seg = (r, col, lw) => { const [ax, ay] = toS(r[0], r[1]), [bx, by] = toS(r[2], r[3]); ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke(); };
+  for (const r of w.rays) if (r[4] < 0) seg(r, `rgba(255,214,70,${(many ? .2 : .45) * fl})`, u * (many ? 1.1 : 2.2));   // 光晕
+  for (const r of w.rays) if (r[4] < 0 && !many) seg(r, 'rgba(255,238,130,.95)', u * .55);                       // 亮亮的光线
+  for (const r of w.rays) if (r[4] >= 0) { seg(r, 'rgba(255,255,255,.5)', u * .75); seg(r, RAINBOW[r[4]], u * .45); }   // 彩虹
+  ctx.restore();
+}
+function drawCloud(c) {
+  const u = V.sc, [x, y] = toS(c.x, c.y), hw = c.w / 2, rainy = c.store > 0 || (c.catch && c.store > 0);
+  const k = c.full ? c.store / c.full : c.catch ? Math.min(1, c.store / 40) : 0;
+  const col = c.catch ? `rgb(${255 - k * 80 | 0},${255 - k * 65 | 0},${255 - k * 40 | 0})` : rainy ? `rgb(${215 - k * 50 | 0},${225 - k * 45 | 0},${238 - k * 30 | 0})` : '#ffffff';
+  ctx.save(); ctx.translate(x, y);
+  ctx.fillStyle = 'rgba(60,80,110,.18)';
+  ctx.beginPath(); ctx.ellipse(0, u * 1.9, hw * u * .9, u * .8, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = col;
+  const puffs = [[-.62, .4, .38], [-.3, -.25, .5], [.1, -.45, .55], [.45, -.1, .45], [.7, .45, .32], [0, .55, .6]];
+  for (const [px, py, r] of puffs) { ctx.beginPath(); ctx.arc(px * hw * u, py * 2.4 * u, r * hw * u * .62, 0, 7); ctx.fill(); }
+  ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.arc(-.3 * hw * u, -.5 * 2.4 * u, hw * u * .18, 0, 7); ctx.fill();
+  // 小脸
+  ctx.fillStyle = 'rgba(60,70,90,.75)'; for (const s of [-1, 1]) { ctx.beginPath(); ctx.arc(s * u * 1.1, u * .3, u * .25, 0, 7); ctx.fill(); }
+  ctx.strokeStyle = 'rgba(60,70,90,.75)'; ctx.lineWidth = u * .2; ctx.beginPath(); ctx.arc(0, u * .7, u * .5, .15 * Math.PI, .85 * Math.PI); ctx.stroke();
+  ctx.restore();
+}
+function drawFluff(f) {
+  const u = V.sc, t = G.time;
+  // 蒲公英的茎
+  if (f.gy == null) f.gy = groundBelow(f.sx, f.sy + 1);
+  const [bx, by] = toS(f.sx, f.gy), [hx, hy] = toS(f.sx, f.sy + 1.2);
+  ctx.save(); ctx.strokeStyle = '#4f9a3a'; ctx.lineWidth = u * .35; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(bx, by); ctx.quadraticCurveTo(bx + u * .6, (by + hy) / 2, hx, hy); ctx.stroke();
+  ctx.fillStyle = '#5fae45'; ctx.beginPath(); ctx.ellipse(bx - u * .9, by - u * .4, u * 1.1, u * .35, -.4, 0, 7); ctx.fill();
+  ctx.fillStyle = '#8bc34a'; ctx.beginPath(); ctx.arc(hx, hy, u * .4, 0, 7); ctx.fill();
+  ctx.restore();
+  if (f.pop > 0) return;
+  const [x, y] = toS(f.x, f.y);
+  ctx.save(); ctx.translate(x, y);
+  if (f.stick) {   // 还长在茎上：一个白白的绒球
+    ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.arc(0, 0, u * 2.4, 0, 7); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = u * .12;
+    for (let k = 0; k < 18; k++) { const a = k / 18 * 6.283 + Math.sin(t * 2) * .05; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * u * 2.1, Math.sin(a) * u * 2.1); ctx.stroke(); ctx.beginPath(); ctx.arc(Math.cos(a) * u * 2.1, Math.sin(a) * u * 2.1, u * .22, 0, 7); ctx.fillStyle = '#fff'; ctx.fill(); }
+  } else {   // 飞起来：一颗小种子挂着小伞
+    ctx.rotate(Math.max(-.6, Math.min(.6, f.vx * 2)) + Math.sin(t * 4) * .08); ctx.scale(1.7, 1.7);
+    ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.beginPath(); ctx.arc(0, -u * .3, u * 1.6, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = u * .14;
+    ctx.beginPath(); ctx.moveTo(0, u * 1.2); ctx.lineTo(0, -u * .6); ctx.stroke();
+    for (let k = -3; k <= 3; k++) { const a = -Math.PI / 2 + k * .28; ctx.beginPath(); ctx.moveTo(0, -u * .6); ctx.lineTo(Math.cos(a) * u * 1.8, -u * .6 + Math.sin(a) * u * 1.4); ctx.stroke(); }
+    ctx.fillStyle = '#8a6a3a'; ctx.beginPath(); ctx.ellipse(0, u * 1.4, u * .25, u * .5, 0, 0, 7); ctx.fill();
+  }
+  ctx.restore();
+}
+function drawTarget() {
+  const u = V.sc, [tx0, ty0, tr] = G.def.target, [x, y] = toS(tx0, ty0 + 2.6), k = (G.time * .7) % 1;
+  ctx.save();
+  ctx.fillStyle = '#8a5a2b'; ctx.beginPath(); ctx.ellipse(x, y, u * 3, u * 1.1, 0, Math.PI, 0); ctx.fill();
+  ctx.strokeStyle = `rgba(255,240,140,${.9 * (1 - k)})`; ctx.lineWidth = u * .35; ctx.beginPath(); ctx.ellipse(x, y - u * .3, tr * u * (.6 + k * .5), u * (1.2 + k * 1.2), 0, 0, 7); ctx.stroke();
+  ctx.font = `${u * 2.6}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillText('🚩', x + u * .8, y - u * .6);
+  ctx.restore();
+}
+function drawObjs() {
+  const u = V.sc, w = G.w, t = G.time;
+  for (const o of w.objs) {
+    const [x, y] = toS(o.x, o.y);
+    ctx.save();
+    switch (o.t) {
+      case 'fire': {
+        const fl = 1 + Math.sin(t * 9 + o.k) * .08;
+        const gl = ctx.createRadialGradient(x, y, 0, x, y, u * 5 * fl); gl.addColorStop(0, 'rgba(255,150,60,.5)'); gl.addColorStop(1, 'rgba(255,120,40,0)');
+        ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(x, y, u * 5 * fl, 0, 7); ctx.fill();
+        for (const [ox, h, c] of [[-.7, 2.2, '#ff7a2a'], [.6, 1.9, '#ff7a2a'], [0, 2.8, '#ffb02e'], [0, 1.6, '#ffe066']]) {
+          const hh = h * u * (1 + Math.sin(t * 11 + ox * 5 + o.k) * .15);
+          ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(x + (ox - .8) * u, y - u * .6); ctx.quadraticCurveTo(x + ox * u, y - u * .6 - hh * 1.6, x + (ox + .8) * u, y - u * .6); ctx.fill();
+        }
+        const g = ctx.createRadialGradient(x - u * .5, y - u * .5, u * .2, x, y, o.pr * u); g.addColorStop(0, '#ffe7a0'); g.addColorStop(.45, '#ff7a2a'); g.addColorStop(1, '#a83a16');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, o.pr * u, 0, 7); ctx.fill();
+        break;
+      }
+      case 'cold': {
+        const gl = ctx.createRadialGradient(x, y, 0, x, y, u * 5); gl.addColorStop(0, 'rgba(150,210,255,.5)'); gl.addColorStop(1, 'rgba(150,210,255,0)');
+        ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(x, y, u * 5, 0, 7); ctx.fill();
+        const g = ctx.createRadialGradient(x - u * .5, y - u * .5, u * .2, x, y, o.pr * u); g.addColorStop(0, '#ffffff'); g.addColorStop(.5, '#9fd8ff'); g.addColorStop(1, '#3d8fd6');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, o.pr * u, 0, 7); ctx.fill();
+        ctx.translate(x, y); ctx.rotate(t * .5); ctx.strokeStyle = '#fff'; ctx.lineWidth = u * .18; ctx.lineCap = 'round';
+        for (let k = 0; k < 6; k++) { ctx.rotate(Math.PI / 3); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -u * 1.3); ctx.moveTo(0, -u * .8); ctx.lineTo(u * .35, -u * 1.1); ctx.moveTo(0, -u * .8); ctx.lineTo(-u * .35, -u * 1.1); ctx.stroke(); }
+        break;
+      }
+      case 'mirror': {
+        ctx.translate(x, y); ctx.rotate(o.a * Math.PI / 180);
+        const L = o.len * u;
+        ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = u * .2; ctx.setLineDash([u * .3, u * .6]); ctx.beginPath(); ctx.arc(0, 0, L / 2 + u * .8, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = '#5d6b7d'; rr(ctx, -L / 2, -u * .1, L, u * .75, u * .3); ctx.fill();
+        const g = ctx.createLinearGradient(-L / 2, 0, L / 2, 0); g.addColorStop(0, '#d7ecff'); g.addColorStop(.5, '#ffffff'); g.addColorStop(1, '#b9dcfb');
+        ctx.fillStyle = g; rr(ctx, -L / 2, -u * .45, L, u * .5, u * .25); ctx.fill();
+        ctx.fillStyle = '#8a5a2b'; ctx.beginPath(); ctx.arc(0, u * .2, u * .45, 0, 7); ctx.fill();
+        break;
+      }
+      case 'prism': {
+        ctx.translate(x, y); const r = 2.4 * u;
+        ctx.beginPath(); for (let k = 0; k < 3; k++) { const a = -Math.PI / 2 + k * 2.094; k ? ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r) : ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r); } ctx.closePath();
+        const g = ctx.createLinearGradient(-r, -r, r, r); g.addColorStop(0, 'rgba(255,255,255,.85)'); g.addColorStop(1, 'rgba(170,215,255,.6)');
+        ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = u * .25; ctx.stroke();
+        RAINBOW.forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(-r * .35 + i * r * .12, r * .15, r * .1, r * .25); });
+        break;
+      }
+      case 'block': ctx.fillStyle = '#7b8494'; ctx.beginPath(); ctx.arc(x, y, (o.r || 2) * u, 0, 7); ctx.fill(); break;
+      case 'cloud': drawCloud(o); break;
+      case 'thorn': {
+        const r = (o.r || 2.5) * u; ctx.translate(x, y);
+        ctx.fillStyle = '#7a3b2a';
+        for (let k = 0; k < 14; k++) { const a = k / 14 * 6.283; ctx.beginPath(); ctx.moveTo(Math.cos(a - .15) * r * .75, Math.sin(a - .15) * r * .75); ctx.lineTo(Math.cos(a) * r * 1.05, Math.sin(a) * r * 1.05); ctx.lineTo(Math.cos(a + .15) * r * .75, Math.sin(a + .15) * r * .75); ctx.fill(); }
+        ctx.fillStyle = '#3f6b2f'; ctx.beginPath(); ctx.arc(0, 0, r * .8, 0, 7); ctx.fill();
+        ctx.fillStyle = '#5a8f3f'; ctx.beginPath(); ctx.arc(-r * .25, -r * .25, r * .4, 0, 7); ctx.fill();
+        break;
+      }
+      case 'camp': {
+        const h = (o.h || 40) * u, cw = (o.w || 3) * u;
+        ctx.strokeStyle = 'rgba(255,200,140,.28)'; ctx.lineWidth = u * .3;   // 热空气往上飘
+        for (let k = -1; k <= 1; k++) { ctx.beginPath(); for (let s = 0; s <= 20; s++) { const yy = y - s / 20 * h, xx = x + k * cw * .5 + Math.sin(s * .8 - t * 4 + k) * u * .6; s ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); } ctx.stroke(); }
+        ctx.fillStyle = '#7a4a20'; ctx.save(); ctx.translate(x, y + u * .4);
+        for (const a of [-.35, .35]) { ctx.save(); ctx.rotate(a); rr(ctx, -u * 2.2, -u * .4, u * 4.4, u * .8, u * .4); ctx.fill(); ctx.restore(); }
+        ctx.restore();
+        for (const [ox, hh, c] of [[-.6, 1.8, '#ff7a2a'], [.6, 1.6, '#ff7a2a'], [0, 2.6, '#ffb02e'], [0, 1.4, '#ffe066']]) {
+          const fh = hh * u * (1 + Math.sin(t * 12 + ox * 4) * .18);
+          ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(x + (ox - .8) * u, y); ctx.quadraticCurveTo(x + ox * u, y - fh * 1.6, x + (ox + .8) * u, y); ctx.fill();
+        }
+        break;
+      }
+      case 'mill': drawMill(o, x, y); break;
+      case 'ball': {
+        if (o.rope) {
+          const [ax, ay] = toS(o.rope[0], o.rope[1]);
+          ctx.strokeStyle = '#8a6a3a'; ctx.lineWidth = u * .35; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(x, y); ctx.stroke();
+          ctx.fillStyle = '#5b4a3a'; ctx.beginPath(); ctx.arc(ax, ay, u * .5, 0, 7); ctx.fill();
+        }
+        o.rot = (o.rot || 0) + (o.vx || 0) / o.r * .5;
+        ctx.translate(x, y); ctx.rotate(o.rot); const r = o.r * u;
+        if (o.mat === 'wood') {
+          ctx.fillStyle = '#d6a064'; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill();
+          ctx.strokeStyle = 'rgba(122,74,32,.6)'; ctx.lineWidth = u * .18; for (const k of [.35, .65]) { ctx.beginPath(); ctx.arc(0, 0, r * k, 0, 7); ctx.stroke(); }
+          ctx.strokeStyle = '#7a4a20'; ctx.lineWidth = u * .3; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.stroke();
+        } else {
+          const g = ctx.createRadialGradient(-r * .35, -r * .35, r * .1, 0, 0, r); g.addColorStop(0, '#c4c9d2'); g.addColorStop(1, '#6d7480');
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill();
+          ctx.fillStyle = 'rgba(50,55,65,.35)'; for (const [px, py, pr] of [[.3, .2, .18], [-.35, .3, .12], [.05, -.4, .14]]) { ctx.beginPath(); ctx.arc(px * r, py * r, pr * r, 0, 7); ctx.fill(); }
+        }
+        break;
+      }
+      case 'lever': {
+        ctx.translate(x, y); ctx.rotate(o.a); const L = o.L * u;
+        ctx.fillStyle = '#c98a4b'; rr(ctx, -L, -u * .65, L * 2, u * 1.3, u * .5); ctx.fill();
+        ctx.strokeStyle = '#7a4a20'; ctx.lineWidth = u * .3; ctx.stroke();
+        ctx.strokeStyle = 'rgba(122,74,32,.45)'; ctx.lineWidth = u * .15; ctx.beginPath(); ctx.moveTo(-L + u, 0); ctx.lineTo(L - u, 0); ctx.stroke();
+        ctx.fillStyle = '#5b6470'; ctx.beginPath(); ctx.arc(0, 0, u * .7, 0, 7); ctx.fill();
+        break;
+      }
+    }
+    ctx.restore();
+  }
+}
+function drawMill(o, x, y) {
+  const u = V.sc, r = o.r * u;
+  if (o.kind === 'water') {   // 水车：带叶片的轮子
+    ctx.translate(x, y); ctx.save(); ctx.rotate(o.ang);
+    ctx.strokeStyle = '#8a5a2b'; ctx.lineWidth = u * .5; ctx.beginPath(); ctx.arc(0, 0, r * .8, 0, 7); ctx.stroke();
+    for (let k = 0; k < 8; k++) { ctx.rotate(Math.PI / 4); ctx.fillStyle = '#c98a4b'; ctx.fillRect(-u * .3, -r, u * .6, r * .9); ctx.fillStyle = '#d9a066'; ctx.fillRect(-u * .9, -r, u * 1.8, u * 1.2); }
+    ctx.restore();
+  } else {   // 风车：塔 + 四片帆
+    if (o.gy == null) o.gy = groundBelow(o.x, o.y + 1);
+    const [, gy] = toS(o.x, o.gy);
+    if (o.pump) {   // 抽水管：从井里接到出水口
+      const [sx, sy] = toS(o.pump.src[0] + o.pump.src[2] / 2, o.pump.src[1] + 1), [ox, oy] = toS(o.pump.out[0], o.pump.out[1]);
+      ctx.strokeStyle = '#7d8996'; ctx.lineWidth = u * 1.1; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx, oy); ctx.lineTo(ox, oy); ctx.stroke();
+      ctx.strokeStyle = '#a9b4c0'; ctx.lineWidth = u * .4; ctx.stroke();
+    }
+    ctx.fillStyle = '#ead7b0'; ctx.strokeStyle = '#9a7a4a'; ctx.lineWidth = u * .3;
+    ctx.beginPath(); ctx.moveTo(x - u * 1.2, y); ctx.lineTo(x + u * 1.2, y); ctx.lineTo(x + u * 2.6, gy); ctx.lineTo(x - u * 2.6, gy); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#9a7a4a'; rr(ctx, x - u * .8, gy - u * 2.4, u * 1.6, u * 2.4, u * .6); ctx.fill();
+    ctx.translate(x, y); ctx.save(); ctx.rotate(o.ang);
+    for (let k = 0; k < 4; k++) {
+      ctx.rotate(Math.PI / 2); ctx.fillStyle = '#8a5a2b'; ctx.fillRect(-u * .2, -r, u * .4, r);
+      ctx.fillStyle = k % 2 ? '#ffffff' : '#ffe2e2'; ctx.strokeStyle = '#c9a56a'; ctx.lineWidth = u * .15;
+      ctx.beginPath(); ctx.rect(u * .2, -r, u * 1.6, r * .78); ctx.fill(); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  ctx.fillStyle = '#5b4a3a'; ctx.beginPath(); ctx.arc(0, 0, u * .7, 0, 7); ctx.fill();
+  if (o.need) {   // 进度圈：转满了就打开闸门
+    const k = o.open ? 1 : Math.min(1, o.burst ? o.spin / o.need : o.total / o.need);
+    ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = u * .5; ctx.beginPath(); ctx.arc(0, 0, r + u * 1.2, 0, 7); ctx.stroke();
+    ctx.strokeStyle = o.open ? '#5fcf4f' : '#ffc93c'; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(0, 0, r + u * 1.2, -Math.PI / 2, -Math.PI / 2 + k * 6.283); ctx.stroke();
+  }
+}
+function hintPath(h) {
+  const w = G.w;
+  if (Array.isArray(h)) return { pts: h, kind: h.length === 1 ? 'tap' : 'dig' };
+  const o = h.o != null ? w.objs[h.o] : null;
+  if (h.k === 'drag') return { pts: [[o.x, o.y], h.to], kind: 'drag' };
+  if (h.k === 'rot') {
+    const d = ((h.a - o.a + 270) % 180) - 90, r = o.len / 2, pts = [];
+    if (Math.abs(d) < 1) return { pts: [[o.x + Math.cos(o.a * Math.PI / 180) * r, o.y + Math.sin(o.a * Math.PI / 180) * r]], kind: 'done' };
+    for (let k = 0; k <= 12; k++) { const a = (o.a + d * k / 12) * Math.PI / 180; pts.push([o.x + Math.cos(a) * r, o.y + Math.sin(a) * r]); }
+    return { pts, kind: 'rot', o, ta: h.a };
+  }
+  if (h.k === 'cut') return { pts: h.p, kind: 'cut' };
+  if (h.k === 'wind') return { pts: windPath(h, h.o != null ? o : w.fluffs[0]), kind: 'wind' };
+  return { pts: [], kind: 'done' };
+}
+function drawRoots() {
+  const d = G.def, u = V.sc, [gx, gy] = toS(d.seed[0], G.w.surf), [sx, sy] = toS(d.seed[0], d.seed[1]);
+  const top = sy - u * 1.4;
+  if (sy - gy < u * 2.5) return;
+  ctx.save(); ctx.lineCap = 'round'; ctx.globalAlpha = .75;
+  const path = () => { ctx.beginPath(); ctx.moveTo(gx, gy); ctx.bezierCurveTo(gx + u * 1.2, gy + (top - gy) * .35, gx - u * 1.2, gy + (top - gy) * .7, sx, top); };
+  path(); ctx.strokeStyle = '#6b4a1e'; ctx.lineWidth = u * .95; ctx.stroke();
+  path(); ctx.strokeStyle = '#e0bd76'; ctx.lineWidth = u * .55; ctx.stroke();
+  const glow = G.drinkT > 0;
+  ctx.strokeStyle = glow ? '#bfe9ff' : '#e0bd76';
+  for (const [dx, dy] of [[-2.4, 1.2], [-1, 2.4], [.9, 2.3], [2.4, 1]]) {
+    ctx.beginPath(); ctx.moveTo(sx, top); ctx.quadraticCurveTo(sx + dx * u * .3, sy, sx + dx * u, sy + dy * u); ctx.lineWidth = u * .5; ctx.stroke();
+  }
+  ctx.fillStyle = '#c99a4a'; ctx.beginPath(); ctx.ellipse(sx, top + u * .2, u * 1.1, u * .8, 0, 0, 7); ctx.fill();
+  ctx.globalAlpha = 1;
+  if (G.w.seed.warm < SIM.WARM_T) {   // 冻住的种子：外面包着一层冰
+    const k = G.w.seed.warm / SIM.WARM_T;
+    ctx.fillStyle = `rgba(190,230,255,${.75 * (1 - k)})`; ctx.strokeStyle = `rgba(255,255,255,${.9 * (1 - k)})`; ctx.lineWidth = u * .25;
+    ctx.beginPath(); ctx.ellipse(sx, sy, u * 3.2, u * 2.8, 0, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.font = `${u * 2}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.globalAlpha = 1 - k; ctx.fillText('❄️', sx + u * 2.4, sy - u * 2.2); ctx.globalAlpha = 1;
+  }
+  if (glow) {   // 水顺着根往上走
+    ctx.fillStyle = '#5fc0ff';
+    for (let k = 0; k < 5; k++) {
+      const f = (G.time * 1.3 + k / 5) % 1, t1 = 1 - f;
+      const x = Math.pow(1 - t1, 3) * gx + 3 * Math.pow(1 - t1, 2) * t1 * (gx + u * 1.2) + 3 * (1 - t1) * t1 * t1 * (gx - u * 1.2) + t1 * t1 * t1 * sx;
+      const y = gy + (top - gy) * t1;
+      ctx.beginPath(); ctx.arc(x, y, u * .35, 0, 7); ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+function plantState() {
+  const d = G.def, w = G.w;
+  let g = 1;
+  if (d.need) g = Math.min(g, w.seed.got / d.need);
+  if (d.light) g = Math.min(g, w.lightGot / d.light);
+  if (d.goal === 'fluff') g = w.fluffDone ? 1 : 0;
+  const cold = w.seed.warm < SIM.WARM_T, wantSun = d.light && !w.lit && (!d.need || w.seed.got > 0 || !w.n);
+  const bub = cold ? '🥶' : wantSun ? '☀️' : d.need && w.seed.got === 0 ? '💧' : null;
+  return { g: Math.max(0, Math.min(1, g)), bloom: G.bloomT < 0 ? 0 : Math.min(1, G.bloomT / .9), f: FLOWERS[d.f], thirsty: !G.won && !!bub, bub, drinking: G.drinkT > 0 || w.lit, lit: w.lit };
+}
+const easeBack = t => { const c = 1.7; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+// 芽芽：地面上的小苗，喝的水越多长得越高，喝饱了就开花
+function drawPlant(gx, gy, u, st) {
+  const t = G.time, g = st.g, b = st.bloom;
+  const hgt = (2.4 + 3.4 * g) * u, droop = b > 0 ? 0 : (1 - g) * .55;
+  const sway = Math.sin(t * 1.6) * u * .25;
+  const hx = Math.sin(droop) * hgt * .75 + sway, hy = -hgt * (1 - droop * .3);
+  if (st.lit) { const gl = ctx.createRadialGradient(gx, gy - hgt * .6, 0, gx, gy - hgt * .6, u * 6); gl.addColorStop(0, 'rgba(255,236,140,.55)'); gl.addColorStop(1, 'rgba(255,236,140,0)'); ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(gx, gy - hgt * .6, u * 6, 0, 7); ctx.fill(); }
+  ctx.save(); ctx.translate(gx, gy); ctx.lineCap = 'round';
+  ctx.strokeStyle = '#3f9a3a'; ctx.lineWidth = u * .75;
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(0, hy * .6, hx, hy); ctx.stroke();
+  const lw = (1.3 + 1.4 * g) * u, lh = (.55 + .45 * g) * u, ly = hy * .38;
+  ctx.fillStyle = '#6cd05a';
+  for (const s of [-1, 1]) { ctx.save(); ctx.translate(hx * .3, ly); ctx.rotate(s * (.55 + droop * .6) - (s < 0 ? Math.PI : 0)); ctx.beginPath(); ctx.ellipse(lw * .5, 0, lw * .5, lh * .5, 0, 0, 7); ctx.fill(); ctx.restore(); }
+  ctx.translate(hx, hy); ctx.rotate(droop * .8);
+  const f = st.f;
+  if (b > 0) {
+    const s = easeBack(b), pr = 2.3 * u * s;
+    ctx.fillStyle = f.c;
+    for (let i = 0; i < f.n; i++) { const a = i / f.n * Math.PI * 2 + t * .2; ctx.save(); ctx.rotate(a); ctx.beginPath(); ctx.ellipse(0, -pr * .62, pr * (f.n > 9 ? .22 : .36), pr * .6, 0, 0, 7); ctx.fill(); ctx.restore(); }
+    ctx.fillStyle = f.m; ctx.beginPath(); ctx.arc(0, 0, u * 1.25, 0, 7); ctx.fill();
+  } else {
+    ctx.fillStyle = '#7ddc6a'; ctx.beginPath(); ctx.ellipse(0, -u * .2, u * 1.25, u * 1.45, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#5cc04a'; ctx.beginPath(); ctx.moveTo(-u * .9, -u * 1.1); ctx.quadraticCurveTo(0, -u * 2.6, u * .9, -u * 1.1); ctx.quadraticCurveTo(0, -u * 1.6, -u * .9, -u * 1.1); ctx.fill();
+  }
+  // 小脸
+  ctx.fillStyle = '#3b3326';
+  const blink = (t % 3.2) < .12 ? .25 : 1;
+  for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(s * u * .42, -u * .15, u * .16, u * .19 * blink, 0, 0, 7); ctx.fill(); }
+  ctx.strokeStyle = '#3b3326'; ctx.lineWidth = u * .14;
+  if (b > 0 || g > .5 || st.drinking) { ctx.beginPath(); ctx.arc(0, u * .2, u * .38, .15 * Math.PI, .85 * Math.PI); ctx.stroke(); }
+  else { ctx.beginPath(); ctx.ellipse(0, u * .38, u * .15, u * .2, 0, 0, 7); ctx.stroke(); }
+  if (b > 0 || g > .5) { ctx.fillStyle = 'rgba(255,120,150,.55)'; for (const s of [-1, 1]) { ctx.beginPath(); ctx.arc(s * u * .78, u * .22, u * .2, 0, 7); ctx.fill(); } }
+  ctx.restore();
+  if (st.thirsty) {   // 想喝水的小泡泡
+    const bx = gx + u * 3, by = gy + hy - u * 2.2 + Math.sin(t * 2) * u * .3;
+    ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.beginPath(); ctx.arc(bx, by, u * 1.6, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(bx - u * 1.5, by + u * 1.5, u * .4, 0, 7); ctx.fill();
+    ctx.font = `${u * 1.9}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(st.bub || '💧', bx, by + u * .1);
+  }
+}
+function drawLadybug(x, y, r, t) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(t * 3) * .12);
+  ctx.strokeStyle = '#222'; ctx.lineWidth = r * .14;
+  for (const s of [-1, 1]) for (const k of [-.4, .2, .7]) { ctx.beginPath(); ctx.moveTo(s * r * .6, k * r); ctx.lineTo(s * r * 1.15, k * r + r * .2); ctx.stroke(); }
+  ctx.fillStyle = '#222'; ctx.beginPath(); ctx.arc(0, -r * .75, r * .55, 0, 7); ctx.fill();
+  ctx.fillStyle = '#ff3b3b'; ctx.beginPath(); ctx.arc(0, r * .1, r, 0, 7); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.ellipse(-r * .4, -r * .3, r * .3, r * .18, -.6, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#222'; ctx.lineWidth = r * .12; ctx.beginPath(); ctx.moveTo(0, -r * .85); ctx.lineTo(0, r * 1.1); ctx.stroke();
+  ctx.fillStyle = '#222'; for (const [sx, sy] of [[-.5, .3], [.5, .3], [-.35, .75], [.35, .75], [-.45, -.25], [.45, -.25]]) { ctx.beginPath(); ctx.arc(sx * r, sy * r, r * .16, 0, 7); ctx.fill(); }
+  ctx.fillStyle = '#fff'; for (const s of [-1, 1]) { ctx.beginPath(); ctx.arc(s * r * .22, -r * .85, r * .13, 0, 7); ctx.fill(); }
+  ctx.restore();
+}
+function drawBugs() {
+  const u = V.sc;
+  G.w.bugs.forEach((b, i) => { if (b.got) return; const [x, y] = toS(b.x, b.y); drawLadybug(x, y + Math.sin(G.time * 2 + i) * u * .15, u * 1.15, G.time + i); });
+}
+let hudX = 300;
+function bugIconPos(i) {
+  const top = SAFE.t + 8, narrow = W < 700;
+  return narrow ? [40 + i * 34, top + 80] : [hudX + i * 34, top + 25];
+}
+function drawFx() {
+  const u = V.sc;
+  for (const f of G.fx) {
+    const a = 1 - f.t / f.life;
+    if (f.k === 'crumb') { const [x, y] = toS(f.x, f.y); ctx.fillStyle = `rgba(120,75,35,${a})`; ctx.beginPath(); ctx.arc(x, y, f.s * u, 0, 7); ctx.fill(); }
+    else if (f.k === 'spark' || f.k === 'star') { const [x, y] = toS(f.x, f.y); ctx.fillStyle = f.k === 'star' ? `rgba(255,220,80,${a})` : `rgba(255,255,255,${a})`; ctx.beginPath(); ctx.arc(x, y, u * (f.k === 'star' ? .55 : .3), 0, 7); ctx.fill(); }
+    else if (f.k === 'drip') { const [x, y] = toS(f.x, f.y); ctx.fillStyle = `rgba(120,200,255,${a})`; ctx.beginPath(); ctx.arc(x, y, u * .35, 0, 7); ctx.fill(); }
+    else if (f.k === 'flake') { const [x, y] = toS(f.x, f.y); ctx.strokeStyle = `rgba(255,255,255,${a})`; ctx.lineWidth = u * .15; ctx.beginPath(); for (let k = 0; k < 3; k++) { const an = k * 1.047; ctx.moveTo(x - Math.cos(an) * u * .6, y - Math.sin(an) * u * .6); ctx.lineTo(x + Math.cos(an) * u * .6, y + Math.sin(an) * u * .6); } ctx.stroke(); }
+    else if (f.k === 'steam') { const [x, y] = toS(f.x, f.y); ctx.fillStyle = `rgba(255,255,255,${a * .55})`; ctx.beginPath(); ctx.arc(x, y, u * (.6 + f.t * 1.6) * f.s * 1.5, 0, 7); ctx.fill(); }
+    else if (f.k === 'wind') {   // 风：几条弯弯的白线
+      const [x, y] = toS(f.x, f.y), m = Math.hypot(f.vx, f.vy) || 1, ux = f.vx / m, uy = f.vy / m, L = u * (2 + m * 1.2);
+      ctx.strokeStyle = `rgba(255,255,255,${a * .8})`; ctx.lineWidth = u * .3; ctx.lineCap = 'round';
+      for (const o of [-1, 1]) { const px = -uy * o * u * .8, py = ux * o * u * .8; ctx.beginPath(); ctx.moveTo(x + px - ux * L, y + py - uy * L); ctx.quadraticCurveTo(x + px - uy * u * .6, y + py + ux * u * .6, x + px, y + py); ctx.stroke(); }
+    }
+    else if (f.k === 'plank') {
+      const [x, y] = toS(f.x, f.y); ctx.save(); ctx.globalAlpha = Math.min(1, a * 2); ctx.translate(x, y); ctx.rotate(f.rot);
+      ctx.fillStyle = '#d0904f'; ctx.strokeStyle = '#7a4a20'; ctx.lineWidth = u * .3; rr(ctx, -f.w * u / 2, -f.h * u / 2, f.w * u, f.h * u, u * .4); ctx.fill(); ctx.stroke(); ctx.restore();
+    } else if (f.k === 'petal') {
+      const [x, y] = toS(f.x, f.y); ctx.save(); ctx.globalAlpha = Math.min(1, a * 2); ctx.translate(x, y); ctx.rotate(f.rot); ctx.fillStyle = f.c; ctx.beginPath(); ctx.ellipse(0, 0, u * .7, u * .35, 0, 0, 7); ctx.fill(); ctx.restore();
+    } else if (f.k === 'fly') {
+      const p = Math.min(1, f.t / .8), e = 1 - Math.pow(1 - p, 3), [tx, ty] = bugIconPos(f.i);
+      const x = f.sx + (tx - f.sx) * e, y = f.sy + (ty - f.sy) * e - Math.sin(p * Math.PI) * 80;
+      drawLadybug(x, y, u * 1.15 * (1 + Math.sin(p * Math.PI) * .6), G.time * 4);
+    }
+  }
+}
+function drawArrows() {
+  const w = G.w, u = V.sc, a = G.alpha;
+  ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  for (let i = 0; i < w.n; i += 4) {
+    const vx = w.x[i] - w.rx[i], vy = w.y[i] - w.ry[i], m = Math.hypot(vx, vy);
+    if (m < .12) continue;
+    const [x, y] = toS(w.rx[i] + vx * a, w.ry[i] + vy * a), L = Math.min(7, m * 7) * u, ux = vx / m, uy = vy / m;
+    const ex = x + ux * L, ey = y + uy * L, hs = Math.min(L * .45, u * 1.1);
+    for (const [col, lw] of [['rgba(20,60,120,.7)', u * .55], ['#fff', u * .28]]) {
+      ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(ex, ey);
+      ctx.moveTo(ex - ux * hs - uy * hs * .6, ey - uy * hs + ux * hs * .6); ctx.lineTo(ex, ey); ctx.lineTo(ex - ux * hs + uy * hs * .6, ey - uy * hs - ux * hs * .6); ctx.stroke();
+    }
+  }
+  ctx.restore();
+  // 说明
+  const msg = tx('slow'), fs = Math.max(13, Math.min(18, W / 48));
+  ctx.font = `600 ${fs}px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const tw = ctx.measureText(msg).width + 28, y = H - SAFE.b - (G.mode === 'replay' ? 86 : 30);
+  ctx.fillStyle = 'rgba(255,252,242,.9)'; rr(ctx, W / 2 - tw / 2, y - fs, tw, fs * 2, fs); ctx.fill();
+  ctx.fillStyle = '#2b5f8f'; ctx.fillText(msg, W / 2, y + 1);
+}
+function pointAlong(s, f) {
+  let tot = 0; const seg = [];
+  for (let i = 0; i < s.length - 1; i++) { const l = Math.hypot(s[i + 1][0] - s[i][0], s[i + 1][1] - s[i][1]); seg.push(l); tot += l; }
+  let d = f * tot;
+  for (let i = 0; i < seg.length; i++) { if (d <= seg[i] || i === seg.length - 1) { const k = seg[i] ? Math.min(1, d / seg[i]) : 0; return [s[i][0] + (s[i + 1][0] - s[i][0]) * k, s[i][1] + (s[i + 1][1] - s[i][1]) * k]; } d -= seg[i]; }
+  return s[0];
+}
+function drawHint() {
+  if (G.hintT < 0 || G.won || G.failed || G.mode !== 'play') return;
+  const strokes = G.def.hint.map(hintPath), u = V.sc, per = 2, total = strokes.length * per + .6, tt = G.hintT % total;
+  const si = Math.min(strokes.length - 1, Math.floor(tt / per)), f = Math.min(1, Math.max(0, (tt - si * per) / (per * .75)));
+  const COL = { dig: '255,255,255', drag: '255,236,120', rot: '255,236,120', cut: '255,140,140', wind: '210,240,255' };
+  ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  strokes.forEach((s, k) => {
+    if (s.pts.length < 2) return;
+    const c = COL[s.kind] || '255,255,255';
+    ctx.setLineDash([u * .2, u * 1.4]); ctx.lineDashOffset = -G.time * u * 6;
+    ctx.strokeStyle = `rgba(${c},${k === si ? .95 : .45})`; ctx.lineWidth = u * .9;
+    ctx.beginPath(); s.pts.forEach((p, i) => { const [x, y] = toS(p[0], p[1]); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke();
+    if (k === si && (s.kind === 'drag' || s.kind === 'wind' || s.kind === 'rot')) {   // 箭头
+      const n = s.pts.length, [ax, ay] = toS(...s.pts[n - 2]), [bx, by] = toS(...s.pts[n - 1]), an = Math.atan2(by - ay, bx - ax);
+      ctx.setLineDash([]); ctx.fillStyle = `rgba(${c},.95)`; ctx.beginPath(); ctx.moveTo(bx + Math.cos(an) * u * 1.4, by + Math.sin(an) * u * 1.4);
+      ctx.lineTo(bx + Math.cos(an + 2.3) * u * 1.4, by + Math.sin(an + 2.3) * u * 1.4); ctx.lineTo(bx + Math.cos(an - 2.3) * u * 1.4, by + Math.sin(an - 2.3) * u * 1.4); ctx.fill();
+    }
+    if (k === si && s.kind === 'rot') {   // 镜子要转到的样子（虚线）
+      ctx.setLineDash([u * .4, u * .5]); ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = u * .3;
+      const a = s.ta * Math.PI / 180, r = s.o.len / 2, [x0, y0] = toS(s.o.x - Math.cos(a) * r, s.o.y - Math.sin(a) * r), [x1, y1] = toS(s.o.x + Math.cos(a) * r, s.o.y + Math.sin(a) * r);
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+    }
+  });
+  ctx.setLineDash([]);
+  const s = strokes[si]; let p, press = 0;
+  if (!s.pts.length) { ctx.restore(); return; }
+  if (s.pts.length === 1) { p = s.pts[0]; press = Math.max(0, Math.sin(G.hintT * 6)); const [x, y] = toS(p[0], p[1]); ctx.strokeStyle = 'rgba(255,240,140,.9)'; ctx.lineWidth = u * .4; ctx.beginPath(); ctx.arc(x, y, u * (1.5 + (G.hintT * 2 % 1) * 2.5), 0, 7); ctx.stroke(); }
+  else p = pointAlong(s.pts, s.kind === 'wind' || s.kind === 'cut' ? Math.min(1, f * 2.5) : f);
+  const [hx, hy] = toS(p[0], p[1]);
+  ctx.font = `${Math.max(30, u * 4.2)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 8; ctx.fillText('👆', hx, hy - u * .5 + press * u * .6);
+  if (s.kind === 'cut' || s.kind === 'wind') { ctx.textBaseline = 'bottom'; ctx.font = `${Math.max(22, u * 3)}px sans-serif`; ctx.fillText(s.kind === 'cut' ? '✂️' : '💨', hx + u * 2.5, hy - u); }
+  ctx.restore();
+}
+function drawHud() {
+  const top = SAFE.t + 8, d = G.def, w = G.w, narrow = W < 760;
+  const fam = '-apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif';
+  ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  ctx.font = `700 ${narrow ? 17 : 21}px ${fam}`;
+  const full = `${G.L}. ${d.name[save.lang]}`, title = document.body.classList.contains('hall-hide') ? full : '';
+  hudX = 74 + ctx.measureText(full).width + 44;
+  ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(30,70,110,.45)'; ctx.lineJoin = 'round'; ctx.strokeText(title, 74, top + 25);
+  ctx.fillStyle = '#fff'; ctx.fillText(title, 74, top + 25);
+  // 小瓢虫 + 进度条（水、阳光；蒲公英关只有一朵小花）
+  const meters = [];
+  if (d.need) meters.push(['💧', Math.min(1, w.seed.got / d.need)]);
+  if (d.light) meters.push(['☀️', Math.min(1, w.lightGot / d.light)]);
+  if (d.goal === 'fluff') meters.push(['🌼', w.fluffDone ? 1 : 0]);
+  const mw = meters.length > 1 ? (narrow ? 96 : 120) : 150;
+  const [b0x, by] = bugIconPos(0), mx = b0x + 3 * 34 + 8;
+  ctx.fillStyle = 'rgba(255,255,255,.88)'; rr(ctx, b0x - 22, by - 19, mx + meters.length * (mw + 8) + 6 - (b0x - 22), 38, 19); ctx.fill();
+  for (let i = 0; i < 3; i++) {
+    const x = b0x + i * 34;
+    if (w.bugs[i].got && !G.fx.some(f => f.k === 'fly' && f.i === i)) drawLadybug(x, by + 1, 11, 0);
+    else { ctx.fillStyle = 'rgba(80,60,40,.18)'; ctx.beginPath(); ctx.arc(x, by + 2, 11, 0, 7); ctx.fill(); }
+  }
+  meters.forEach(([ic, g], k) => {
+    const x0 = mx + k * (mw + 8);
+    ctx.font = `18px sans-serif`; ctx.textAlign = 'center'; ctx.fillStyle = '#000'; ctx.fillText(ic, x0 + 6, by + 1);
+    if (ic === '🌼') return;
+    const bx = x0 + 20, bw = mw - 20;
+    ctx.fillStyle = 'rgba(40,90,140,.18)'; rr(ctx, bx, by - 7, bw, 14, 7); ctx.fill();
+    if (g > 0) { ctx.fillStyle = g >= 1 ? '#5fcf4f' : ic === '☀️' ? '#ffb92e' : '#4fb2f5'; rr(ctx, bx, by - 7, Math.max(14, bw * g), 14, 7); ctx.fill(); }
+  });
+}
+// ---------- 首页 / 选关的背景 ----------
+function drawTitle() {
+  const gy = H * .74, t = G.time;
+  drawSky(gy);
+  ctx.fillStyle = '#a5703f'; ctx.fillRect(0, gy, W, H - gy);
+  ctx.fillStyle = '#4fa83a'; ctx.fillRect(0, gy - 4, W, 16); ctx.fillStyle = '#7fd35a'; ctx.fillRect(0, gy - 4, W, 6);
+  const u = Math.max(7, Math.min(W, H) / 52);
+  // 下雨的小云
+  const cx = W * .5 + Math.sin(t * .5) * u * 3, cy = gy - u * 19;
+  ctx.fillStyle = '#fff';
+  for (const [ox, oy, r] of [[-3, 0, 2.6], [0, -1.2, 3.4], [3.2, 0, 2.6], [0, .8, 2.6]]) { ctx.beginPath(); ctx.arc(cx + ox * u, cy + oy * u, r * u, 0, 7); ctx.fill(); }
+  ctx.fillStyle = '#5fc0ff';
+  for (let k = 0; k < 6; k++) { const f = (t * .9 + k / 6) % 1, x = cx + (k - 2.5) * u * 1.1, y = cy + u * 2.5 + f * (gy - cy - u * 12); ctx.globalAlpha = 1 - f * .7; ctx.beginPath(); ctx.ellipse(x, y, u * .25, u * .45, 0, 0, 7); ctx.fill(); }
+  ctx.globalAlpha = 1;
+  const bloom = (Math.sin(t * .6) + 1) / 2;
+  drawPlant(W * .5, gy, u * 1.3, { g: 1, bloom: Math.min(1, bloom * 1.6), f: FLOWERS[Math.floor(t / 10.47) % FLOWERS.length], thirsty: false, drinking: true });
+  drawLadybug(W * .5 - u * 9, gy - u * 1.2, u * 1.2, t); drawLadybug(W * .5 + u * 10, gy - u * 1.2, u * 1.2, t + 1);
+}
+
+// ===================== 界面 =====================
+function applyLang() {
+  document.documentElement.lang = save.lang === 'en' ? 'en' : 'zh-CN';
+  document.querySelectorAll('[data-i]').forEach(el => { el.textContent = tx(el.dataset.i); });
+  $('#langBtn').textContent = save.lang === 'en' ? '中' : 'EN';
+}
+function syncTogs() {
+  $('#musicBtn').classList.toggle('off', !save.music); $('#sfxBtn').classList.toggle('off', !save.sfx); $('#voiceBtn').classList.toggle('off', !save.voice);
+  applyLang(); Snd.apply();
+}
+function goTitle() { G.mode = 'title'; G.paused = false; syncHud(); showScreen('title'); }
+function goSelect() {
+  G.mode = 'select'; G.paused = false; syncHud();
+  const cw = Math.max(0, Math.min(WORLDS.length - 1, save.world | 0));
+  $('#wtabs').innerHTML = WORLDS.map((wd, i) => {
+    const n = LEVELS.slice(i * 10, i * 10 + 10).filter((_, k) => save.stars[i * 10 + k + 1] != null).length;
+    return `<button class="${i === cw ? 'on' : ''}" data-w="${i}">${wd.icon} ${wd[save.lang]}<small>${wd.sub[save.lang]} · ${n}/10</small></button>`;
+  }).join('');
+  let h = '';
+  for (let L = cw * 10 + 1; L <= Math.min(LEVELS.length, cw * 10 + 10); L++) {
+    const open = isOpen(L), st = save.stars[L], f = FLOWERS[LEVELS[L - 1].f];
+    const bugs = st == null ? '' : [0, 1, 2].map(i => i < st ? '🐞' : '<i>🐞</i>').join('');
+    h += `<button class="lv ${open ? '' : 'lock'}" data-l="${L}"><span>${L}</span><span class="fl">${!open ? '🔒' : st != null ? f.e : '🌱'}</span><span class="bg">${bugs}</span></button>`;
+  }
+  $('#lvgrid').innerHTML = h;
+  showScreen('select');
+}
+$('#wtabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; Snd.click(); save.world = +b.dataset.w; persist(); goSelect(); });
+$('#lvgrid').addEventListener('click', e => {
+  const b = e.target.closest('.lv'); if (!b) return; const L = +b.dataset.l;
+  Snd.click(); if (!isOpen(L)) { toast(tx('locked')); return; } startLevel(L);
+});
+function showWin(speak) {
+  const d = G.def, k = d.know, en = save.lang === 'en';
+  $('#wTitle').textContent = `${FLOWERS[d.f].e} ${tx('bloom')}`;
+  $('#wBugs').querySelectorAll('span').forEach((s, i) => { s.classList.remove('on'); setTimeout(() => s.classList.toggle('on', i < G.stars), 250 + i * 220); });
+  $('#kE').textContent = k.e;
+  $('#kT').textContent = en ? k.en : k.zh;
+  $('#kW').innerHTML = en ? `🔤 <b>${k.w[0]}</b> · ${k.w[1]}` : `${tx('word')}：<b>${k.w[0]}</b> 🔊`;
+  $('#nextBtn').style.display = G.L < LEVELS.length ? '' : 'none';
+  showScreen('win');
+  if (speak) setTimeout(() => say('k' + G.L, 8), 500);
+}
+function showFail() {
+  $('#fTitle').textContent = tx('short');
+  $('#fSub').textContent = G.w.lost > 0 ? tx(G.vis.hasSand ? 'sandSub' : 'lostSub') : tx('shortSub');
+  showScreen('fail'); say('short', 5); Snd.fail();
+}
+function pause() { if (G.mode !== 'play' || G.won || G.failed) return; G.paused = true; showScreen('pause'); }
+function resume() { G.paused = false; showScreen(null); }
+
+$('#playBtn').addEventListener('click', () => { Snd.unlock(); Snd.click(); goSelect(); });
+$('#backTitle').addEventListener('click', () => { Snd.click(); goTitle(); });
+$('#musicBtn').addEventListener('click', () => { Snd.unlock(); save.music = !save.music; persist(); syncTogs(); });
+$('#sfxBtn').addEventListener('click', () => { Snd.unlock(); save.sfx = !save.sfx; persist(); syncTogs(); Snd.click(); });
+$('#voiceBtn').addEventListener('click', () => { Snd.unlock(); save.voice = !save.voice; persist(); syncTogs(); if (save.voice) say('start', 9); });
+$('#langBtn').addEventListener('click', () => { Snd.unlock(); save.lang = save.lang === 'en' ? 'zh' : 'en'; persist(); syncTogs(); Voice.loadLang(save.lang); });
+$('#pauseBtn').addEventListener('click', () => { Snd.click(); pause(); });
+$('#resumeBtn').addEventListener('click', () => { Snd.click(); resume(); });
+$('#pRestart').addEventListener('click', () => { Snd.click(); startLevel(G.L); });
+$('#pLevels').addEventListener('click', () => { Snd.click(); goSelect(); });
+$('#restartBtn').addEventListener('click', () => { Snd.click(); startLevel(G.L); });
+$('#hintBtn').addEventListener('click', () => { Snd.click(); if (G.mode === 'play' && !G.won) { G.hintT = 0; G.idle = 0; } });
+$('#slowBtn').addEventListener('click', () => { Snd.click(); G.slow = !G.slow; syncHud(); });
+$('#replayBtn').addEventListener('click', () => { Snd.click(); startLevel(G.L, true); });
+$('#skipBtn').addEventListener('click', () => { Snd.click(); endReplay(); });
+$('#againBtn').addEventListener('click', () => { Snd.click(); startLevel(G.L); });
+$('#nextBtn').addEventListener('click', () => { Snd.click(); if (G.L < LEVELS.length) startLevel(G.L + 1); else goSelect(); });
+$('#wLevels').addEventListener('click', () => { Snd.click(); goSelect(); });
+$('#kSay').addEventListener('click', () => say('k' + G.L, 9));
+$('#kW').addEventListener('click', () => say('w_' + G.def.know.w[0], 9, 'en'));
+$('#fRetry').addEventListener('click', () => { Snd.click(); startLevel(G.L); });
+$('#fHint').addEventListener('click', () => { Snd.click(); startLevel(G.L); G.hintT = 0; });
+document.addEventListener('keydown', e => {
+  if (G.mode !== 'play') return;
+  if (e.key === 'r' || e.key === 'R') startLevel(G.L);
+  else if (e.key === 'h' || e.key === 'H') { G.hintT = 0; G.idle = 0; }
+  else if (e.key === 's' || e.key === 'S') { G.slow = !G.slow; syncHud(); }
+  else if (e.key === 'Escape') { G.paused ? resume() : pause(); }
+});
+document.addEventListener('pointerdown', () => Snd.unlock(), { capture: true });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(); Snd.suspend(); } else Snd.resume(); });
+window.addEventListener('resize', resize);
+
+$('#ver').textContent = VERSION;
+// 游戏厅按钮：有界面（首页 / 选关 / 暂停 / 结算）时显示，正在玩时隐藏
+setInterval(() => document.body.classList.toggle('hall-hide', !document.querySelector('.screen.on')), 100);
+syncTogs();
+resize();
+goTitle();
+requestAnimationFrame(ts => { last = ts; loop(ts); });
+window.SG = { G, LEVELS, SIM, WORLDS, makeWorld, stepWorld, applyAction, hintActions, relActions, isWon, waterLeft, digAt, popWood, startLevel, doDig, doWood, act, update, draw, save, toS, toL, V, layout };
+</script>
+</body>
+</html>
