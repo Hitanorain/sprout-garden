@@ -187,7 +187,7 @@ body:not(.hall-hide) #hudL{visibility:hidden}
 
 <script>
 'use strict';
-const VERSION = 'v2.0';
+const VERSION = 'v2.1';
 const $ = s => document.querySelector(s);
 // ===================== 物理模拟（不碰 DOM，node 里也能跑） =====================
 // SIM-BEGIN
@@ -1556,17 +1556,18 @@ function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 10139
 function rr(c, x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
 
 // ---------- 泥土 / 石头 / 沙子的贴图 ----------
-const PX = 10, TW = GW * PX, TH = GH * PX;
+const PX = 16, K = PX / 10, TW = GW * PX, TH = GH * PX;   // 贴图每格 16 像素，iPad 上不会被放大得发虚
+const free = (...cs) => { for (const c of cs) { c.width = 0; c.height = 0; } };   // iPad Safari 的画布内存很紧，临时画布用完就放掉
 const TEX = (() => {
   const r = rng(42);
   const dirt = mk(TW, TH), d = dirt.getContext('2d');
   let g = d.createLinearGradient(0, SURF * PX, 0, TH); g.addColorStop(0, '#c99058'); g.addColorStop(1, '#94603a'); d.fillStyle = g; d.fillRect(0, 0, TW, TH);
   for (let k = 0; k < 8; k++) {
     const y = (SURF + 5 + k * 8.5 + r() * 3) * PX; d.fillStyle = k % 2 ? 'rgba(255,230,190,.08)' : 'rgba(90,50,20,.08)';
-    d.beginPath(); d.moveTo(0, y); for (let x = 0; x <= TW; x += 40) d.lineTo(x, y + Math.sin(x * .008 + k * 2) * PX * .9);
+    d.beginPath(); d.moveTo(0, y); for (let x = 0; x <= TW; x += 40 * K) d.lineTo(x, y + Math.sin(x / K * .008 + k * 2) * PX * .9);
     d.lineTo(TW, y + PX * 3); d.lineTo(0, y + PX * 3); d.fill();
   }
-  for (let i = 0; i < 6000; i++) { d.fillStyle = r() < .5 ? 'rgba(80,45,20,.22)' : 'rgba(255,225,180,.16)'; const s = 1 + r() * 2.6; d.fillRect(r() * TW, r() * TH, s, s); }
+  for (let i = 0; i < 6000 * K * K; i++) { d.fillStyle = r() < .5 ? 'rgba(80,45,20,.2)' : 'rgba(255,225,180,.15)'; const s = (.8 + r() * 1.6) * K; d.beginPath(); d.arc(r() * TW, r() * TH, s, 0, 7); d.fill(); }
   for (let i = 0; i < 150; i++) {
     const x = r() * TW, y = (SURF + 1.5 + r() * (GH - SURF)) * PX, rx = PX * (.3 + r() * .7), ry = rx * (.55 + r() * .3), a = r() * 3;
     d.fillStyle = `rgb(${160 + r() * 40 | 0},${128 + r() * 30 | 0},${100 + r() * 25 | 0})`; d.beginPath(); d.ellipse(x, y, rx, ry, a, 0, 7); d.fill();
@@ -1574,17 +1575,17 @@ const TEX = (() => {
   }
   d.strokeStyle = 'rgba(110,70,30,.35)'; d.lineCap = 'round';
   for (let i = 0; i < 40; i++) {
-    let x = r() * TW, y = (SURF + 1 + r() * 8) * PX; d.lineWidth = 1 + r() * 1.5; d.beginPath(); d.moveTo(x, y);
-    for (let k = 0; k < 5; k++) { x += (r() - .5) * 14; y += 4 + r() * 6; d.lineTo(x, y); } d.stroke();
+    let x = r() * TW, y = (SURF + 1 + r() * 8) * PX; d.lineWidth = (1 + r() * 1.5) * K; d.beginPath(); d.moveTo(x, y);
+    for (let k = 0; k < 5; k++) { x += (r() - .5) * 14 * K; y += (4 + r() * 6) * K; d.lineTo(x, y); } d.stroke();
   }
   const rock = mk(TW, TH), rc = rock.getContext('2d');
   g = rc.createLinearGradient(0, 0, 0, TH); g.addColorStop(0, '#a9aeb8'); g.addColorStop(1, '#868b96'); rc.fillStyle = g; rc.fillRect(0, 0, TW, TH);
   for (let i = 0; i < 900; i++) { rc.fillStyle = r() < .5 ? 'rgba(60,64,75,.12)' : 'rgba(255,255,255,.12)'; rc.beginPath(); rc.arc(r() * TW, r() * TH, PX * (.2 + r() * 1.1), 0, 7); rc.fill(); }
-  rc.strokeStyle = 'rgba(55,58,68,.35)'; rc.lineWidth = 1.4;
-  for (let i = 0; i < 60; i++) { let x = r() * TW, y = r() * TH; rc.beginPath(); rc.moveTo(x, y); for (let k = 0; k < 3; k++) { x += (r() - .5) * 30; y += (r() - .5) * 30; rc.lineTo(x, y); } rc.stroke(); }
+  rc.strokeStyle = 'rgba(55,58,68,.35)'; rc.lineWidth = 1.4 * K; rc.lineJoin = 'round';
+  for (let i = 0; i < 60; i++) { let x = r() * TW, y = r() * TH; rc.beginPath(); rc.moveTo(x, y); for (let k = 0; k < 3; k++) { x += (r() - .5) * 30 * K; y += (r() - .5) * 30 * K; rc.lineTo(x, y); } rc.stroke(); }
   const sand = mk(TW, TH), sc = sand.getContext('2d');
   sc.fillStyle = '#f0d590'; sc.fillRect(0, 0, TW, TH);
-  for (let i = 0; i < 9000; i++) { sc.fillStyle = r() < .5 ? 'rgba(190,150,70,.35)' : 'rgba(255,250,220,.5)'; sc.fillRect(r() * TW, r() * TH, 1.6, 1.6); }
+  for (let i = 0; i < 9000 * K * K; i++) { sc.fillStyle = r() < .5 ? 'rgba(190,150,70,.35)' : 'rgba(255,250,220,.5)'; sc.beginPath(); sc.arc(r() * TW, r() * TH, .85 * K, 0, 7); sc.fill(); }
   const cave = mk(TW, (GH - SURF) * PX), cc = cave.getContext('2d');
   g = cc.createLinearGradient(0, 0, 0, cave.height); g.addColorStop(0, '#6d4428'); g.addColorStop(1, '#3e2414'); cc.fillStyle = g; cc.fillRect(0, 0, TW, cave.height);
   for (let i = 0; i < 300; i++) { cc.fillStyle = r() < .5 ? 'rgba(30,15,5,.18)' : 'rgba(150,100,60,.1)'; cc.beginPath(); cc.ellipse(r() * TW, r() * cave.height, PX * (.4 + r() * 1.6), PX * (.3 + r() * 1), r() * 3, 0, 7); cc.fill(); }
@@ -1604,6 +1605,7 @@ function shapePath(c, s, grow) {
   c.moveTo(s.c[0][0] * PX, s.c[0][1] * PX); for (let i = 1; i < s.c.length; i++) c.lineTo(s.c[i][0] * PX, s.c[i][1] * PX); c.stroke();
 }
 function buildVis(def, th) {
+  if (G.vis) { const o = G.vis; free(o.dirt, o.sand, o.rock, o.ice); }
   const shapes = levelShapes(def), surf = def.surf ?? SURF;
   const mD = mk(TW, TH), mR = mk(TW, TH), mS = mk(TW, TH);
   const cD = mD.getContext('2d'), cR = mR.getContext('2d'), cS = mS.getContext('2d');
@@ -1638,18 +1640,19 @@ function buildVis(def, th) {
   g.fillStyle = th.grass[0]; g.fillRect(0, gy - PX * .3, TW, PX * 1.4);
   g.fillStyle = th.grass[1]; g.fillRect(0, gy - PX * .3, TW, PX * .55);
   g.fillStyle = th.grass[2];
-  for (let x = 0; x < TW; x += 6 + r() * 6) { const h = PX * (.6 + r() * 1.1); g.beginPath(); g.moveTo(x, gy); g.lineTo(x + 2 + r() * 3, gy - h); g.lineTo(x + 6, gy); g.fill(); }
+  for (let x = 0; x < TW; x += (6 + r() * 6) * K) { const h = PX * (.6 + r() * 1.1); g.beginPath(); g.moveTo(x, gy); g.quadraticCurveTo(x + 2 * K, gy - h * .5, x + (2 + r() * 3) * K, gy - h); g.quadraticCurveTo(x + 4 * K, gy - h * .4, x + 6 * K, gy); g.fill(); }
   const keep = mk(TW, TH), kc = keep.getContext('2d'); for (let k = 0; k <= 4; k++) kc.drawImage(mD, 0, -PX * .5 * k);   // 草长在泥土上面一点点
   g.globalCompositeOperation = 'destination-in'; g.drawImage(keep, 0, 0); g.globalCompositeOperation = 'source-over';
-  dc.drawImage(gr, 0, 0);
+  dc.drawImage(gr, 0, 0); free(gr, keep);
   // 石头：内侧高光 + 外侧影子（石头不会变，画一次就行）
   const rock = layer(TEX.rock, mR), rk = rock.getContext('2d');
-  const rim = (dx, col) => { const t = mk(TW, TH), c = t.getContext('2d'); c.drawImage(mR, 0, 0); c.globalCompositeOperation = 'destination-out'; c.drawImage(mR, dx, dx); c.globalCompositeOperation = 'source-in'; c.fillStyle = col; c.fillRect(0, 0, TW, TH); rk.drawImage(t, 0, 0); };
+  const rim = (dx, col) => { const t = mk(TW, TH), c = t.getContext('2d'); c.drawImage(mR, 0, 0); c.globalCompositeOperation = 'destination-out'; c.drawImage(mR, dx, dx); c.globalCompositeOperation = 'source-in'; c.fillStyle = col; c.fillRect(0, 0, TW, TH); rk.drawImage(t, 0, 0); free(t); };
   rim(PX * .45, 'rgba(255,255,255,.45)'); rim(-PX * .45, 'rgba(40,42,52,.45)');
   v.rock = mk(TW, TH); const vr = v.rock.getContext('2d');
   vr.shadowColor = 'rgba(25,15,5,.55)'; vr.shadowBlur = PX * 1.2; vr.shadowOffsetY = PX * .3; vr.drawImage(rock, 0, 0);
+  free(rock, mD, mR, mS);
   v.hasRock = shapes.some(s => s.k === 'R'); v.hasSand = shapes.some(s => s.k === 'S');
-  v.ice = mk(TW, TH);
+  v.ice = mk(1, 1); v.iceX = 0; v.iceY = 0;
   return v;
 }
 function cutVis(x, y, r) {
@@ -1668,24 +1671,52 @@ function wetVis(cell) {
 }
 
 function drawIceLayer(w) {
-  const c = G.vis.ice.getContext('2d'), g = w.grid;
-  c.clearRect(0, 0, TW, TH);
-  for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
-    const k = g[y * GW + x]; if (k !== ICE && k !== SNOW) continue;
-    const up = y > 0 ? g[(y - 1) * GW + x] : EMPTY, dn = y < GH - 1 ? g[(y + 1) * GW + x] : EMPTY;
-    if (k === ICE) {
-      c.fillStyle = (x + y) % 3 ? '#b9e2fb' : '#acdaf7'; c.fillRect(x * PX, y * PX, PX + .5, PX + .5);
-      if (up !== ICE) { c.fillStyle = 'rgba(255,255,255,.85)'; c.fillRect(x * PX, y * PX, PX + .5, PX * .25); }
-      if ((x * 7 + y * 13) % 11 === 0) { c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x * PX + 2, y * PX + 8); c.lineTo(x * PX + 8, y * PX + 2); c.stroke(); }
-    } else {
-      c.fillStyle = dn !== SNOW ? '#dce9f6' : '#f6faff'; c.fillRect(x * PX, y * PX, PX + .5, PX + .5);
-      if (up !== SNOW) { c.fillStyle = '#ffffff'; c.beginPath(); c.arc(x * PX + PX / 2, y * PX + 2, PX * .62, 0, 7); c.fill(); }
+  const g = w.grid, v = G.vis;
+  let x0 = GW, y0 = GH, x1 = -1, y1 = -1;
+  for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) { const k = g[y * GW + x]; if (k === ICE || k === SNOW) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
+  w.iceDirty = false; G.iceT = G.time;
+  if (x1 < 0) { v.ice.width = v.ice.height = 1; return; }
+  x0 = Math.max(0, x0 - 1); y0 = Math.max(0, y0 - 1); x1 = Math.min(GW - 1, x1 + 1); y1 = Math.min(GH - 1, y1 + 1);
+  const cw = (x1 - x0 + 1) * PX, ch = (y1 - y0 + 1) * PX;
+  v.ice.width = cw; v.ice.height = ch; v.iceX = x0; v.iceY = y0;
+  const c = v.ice.getContext('2d');
+  // 一种格子画成一块圆润的形状：每格一个圆，四周都是同一种的格子再补一个方块（中间不会有洞）
+  const blob = (kind, grow) => {
+    const m = mk(cw, ch), mc = m.getContext('2d'); mc.fillStyle = '#000';
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      if (g[y * GW + x] !== kind) continue;
+      const px = (x - x0) * PX, py = (y - y0) * PX;
+      mc.beginPath(); mc.arc(px + PX / 2, py + PX / 2, PX * (.74 + grow), 0, 7); mc.fill();
+      if (g[y * GW + x + 1] === kind) mc.fillRect(px + PX / 2, py + PX * (.5 - .74 - grow), PX, PX * (1.48 + grow * 2));
+      if (g[(y + 1) * GW + x] === kind) mc.fillRect(px + PX * (.5 - .74 - grow), py + PX / 2, PX * (1.48 + grow * 2), PX);
     }
+    return m;
+  };
+  const paint = (m, fill, hi, lo) => {
+    const t = mk(cw, ch), tc = t.getContext('2d');
+    tc.drawImage(m, 0, 0); tc.globalCompositeOperation = 'source-in'; tc.fillStyle = fill; tc.fillRect(0, 0, cw, ch);
+    // 上边一条亮边、下边一条暗边（形状减去挪开一点的自己）
+    for (const [dy, col] of [[PX * .3, hi], [-PX * .3, lo]]) {
+      const e = mk(cw, ch), ec = e.getContext('2d'); ec.drawImage(m, 0, 0); ec.globalCompositeOperation = 'destination-out'; ec.drawImage(m, 0, dy);
+      ec.globalCompositeOperation = 'source-in'; ec.fillStyle = col; ec.fillRect(0, 0, cw, ch); tc.globalCompositeOperation = 'source-atop'; tc.drawImage(e, 0, 0); free(e);
+    }
+    return t;
+  };
+  const im = blob(ICE, 0), sm = blob(SNOW, .06);
+  const gi = c.createLinearGradient(0, 0, cw, ch); gi.addColorStop(0, 'rgba(205,238,255,.92)'); gi.addColorStop(1, 'rgba(150,210,245,.92)');
+  const it = paint(im, gi, 'rgba(255,255,255,.95)', 'rgba(90,160,215,.6)'), st = paint(sm, '#f7fbff', '#ffffff', 'rgba(175,200,230,.9)');
+  c.clearRect(0, 0, cw, ch); c.drawImage(it, 0, 0);
+  // 冰里的亮条纹
+  c.save(); c.globalCompositeOperation = 'source-atop'; c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineCap = 'round';
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (g[y * GW + x] === ICE && (x * 7 + y * 13) % 9 === 0) {
+    const px = (x - x0) * PX, py = (y - y0) * PX; c.lineWidth = PX * .14; c.beginPath(); c.moveTo(px + PX * .1, py + PX * .9); c.lineTo(px + PX * .9, py + PX * .1); c.stroke();
   }
-  w.iceDirty = false;
+  c.restore();
+  c.drawImage(st, 0, 0);
+  free(im, sm, it, st);
 }
 // ---------- 水：每滴水画一个柔和的小圆，叠起来以后按浓度切出水面 ----------
-const WS = 4, WCW = GW * WS, WCH = GH * WS;
+const WS = 8, WCW = GW * WS, WCH = GH * WS;
 const wcv = mk(WCW, WCH), wctx = wcv.getContext('2d', { willReadFrequently: true });
 const SPR_R = 1.45 * WS, spr = mk(Math.ceil(SPR_R * 2), Math.ceil(SPR_R * 2));
 { const g = spr.getContext('2d'), gr = g.createRadialGradient(SPR_R, SPR_R, 0, SPR_R, SPR_R, SPR_R); gr.addColorStop(0, 'rgba(255,255,255,.75)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, spr.width, spr.height); }
@@ -1716,11 +1747,12 @@ function drawWater(w, a) {
   const bw = Math.min(WCW, Math.ceil(x1 + SPR_R + 1)) - bx, bh = Math.min(WCH, Math.ceil(y1 + SPR_R + 1)) - by;
   if (bw <= 0 || bh <= 0) return;
   const img = wctx.getImageData(bx, by, bw, bh), d = img.data;
+  // 浓度 → 颜色：WTH 附近 16 级渐变出边（抗锯齿），再往里是一条亮亮的水面，最后是深一点的水
   for (let i = 3; i < d.length; i += 4) {
     const al = d[i];
-    if (al < WTH) { d[i] = 0; continue; }
-    if (al < WTH + 30) { d[i - 3] = 205; d[i - 2] = 240; d[i - 1] = 255; d[i] = 240; }
-    else { d[i - 3] = 64; d[i - 2] = 166; d[i - 1] = 240; d[i] = 228; }
+    if (al < WTH - 8) { d[i] = 0; continue; }
+    const e = al < WTH + 8 ? (al - WTH + 8) / 16 : 1, f = al < WTH + 22 ? 0 : al > WTH + 40 ? 1 : (al - WTH - 22) / 18;
+    d[i - 3] = 205 - 141 * f; d[i - 2] = 240 - 74 * f; d[i - 1] = 255 - 15 * f; d[i] = (240 - 12 * f) * e;
   }
   wctx.putImageData(img, bx, by);
   ctx.drawImage(wcv, V.ox, V.oy, GW * V.sc, GH * V.sc);
@@ -1868,6 +1900,11 @@ function woodFx(b) {
   for (let i = 0; i < 4; i++) G.fx.push({ k: 'plank', x: x + w * (i % 2 ? .7 : .3), y: y + h * (i < 2 ? .3 : .7), vx: (i % 2 ? 1 : -1) * (8 + Math.random() * 8), vy: -14 - Math.random() * 8, rot: 0, vr: (Math.random() - .5) * 10, w: w * .5, h: Math.min(h, w) * .45, life: 1.4, t: 0 });
 }
 function bugFly(b, i) { const [sx, sy] = toS(b.x, b.y); G.fx.push({ k: 'fly', sx, sy, i, life: 1.0, t: 0 }); for (let k = 0; k < 8; k++) { const a = k / 8 * 6.28; G.fx.push({ k: 'star', x: b.x, y: b.y, vx: Math.cos(a) * 9, vy: Math.sin(a) * 9, life: .6, t: 0 }); } }
+const STEAM = (() => { const c = mk(64, 64), g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, 'rgba(250,252,255,.6)'); gr.addColorStop(.5, 'rgba(250,252,255,.25)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return c; })();
+function steamPuff(x, y) {
+  G.fx.push({ k: 'steam', x: x + (Math.random() - .5) * 1.6, y: y - Math.random() * .6, vx: (Math.random() - .5) * 2.4, vy: -(4 + Math.random() * 3), life: 1.8 + Math.random() * .8, t: 0, s: .8 + Math.random() * .5, ph: Math.random() * 6.28 });
+}
 function puff(k, x, y, n, sp) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28; G.fx.push({ k, x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - (k === 'steam' ? 5 : 0), life: k === 'steam' ? 1.4 : .7, t: 0, s: .5 + Math.random() * .6 }); } }
 function petals() {
   const d = G.def, f = FLOWERS[d.f];
@@ -1878,7 +1915,7 @@ function updFx(dt) {
     f.t += dt;
     if (f.k === 'crumb' || f.k === 'plank' || f.k === 'petal') { f.vy += (f.k === 'petal' ? 12 : 60) * dt; if (f.k === 'petal') { f.vx *= .98; f.vy = Math.min(f.vy, 6); } f.x += f.vx * dt; f.y += f.vy * dt; if (f.rot != null) f.rot += f.vr * dt; }
     else if (f.k === 'spark' || f.k === 'star' || f.k === 'drip' || f.k === 'flake') { f.x += f.vx * dt; f.y += f.vy * dt; f.vx *= .9; f.vy *= .9; }
-    else if (f.k === 'steam') { f.x += f.vx * dt; f.y += f.vy * dt; f.vx *= .95; f.vy = f.vy * .97 - 3 * dt; }
+    else if (f.k === 'steam') { f.x += (f.vx + Math.sin(f.t * 2.4 + f.ph) * .9) * dt; f.y += f.vy * dt; f.vy *= Math.pow(.7, dt); }
     else if (f.k === 'wind') { f.x += f.vx * dt * 20; f.y += f.vy * dt * 20; }
   }
   G.fx = G.fx.filter(f => f.t < f.life);
@@ -1894,7 +1931,7 @@ function afterStep() {
       case 'sand': wetVis(e.c); Snd.sand(); if (!G.saidSand && G.mode === 'play') { G.saidSand = true; say('sand', 4); } break;
       case 'melt': if (nMelt++ < 3) puff('drip', e.x, e.y, 2, 4); Snd.melt(); sayOnce('melt'); break;
       case 'freeze': puff('flake', e.x, e.y, 3, 5); Snd.freeze(); sayOnce('freeze'); break;
-      case 'steam': if (nSteam++ < 2) puff('steam', e.x, e.y, 1, 2); Snd.steam(); sayOnce('steam'); break;
+      case 'steam': if (nSteam++ < 1 && G.fx.length < 260 && G.fx.filter(f => f.k === 'steam').length < 40) steamPuff(e.x, e.y); Snd.steam(); sayOnce('steam'); break;
       case 'warm': puff('star', w.seed.x, w.seed.y, 8, 9); Snd.shine(); sayOnce('warm', 4); break;
       case 'fly': Snd.whoosh(1.5); sayOnce('blow'); break;
       case 'thorn': puff('spark', e.x, e.y, 8, 14); Snd.pop(); say('thorn', 4); break;
@@ -2026,7 +2063,10 @@ function draw() {
   ctx.drawImage(G.vis.dirt, V.ox, V.oy, GW * u, GH * u);
   if (G.vis.hasSand) ctx.drawImage(G.vis.sand, V.ox, V.oy, GW * u, GH * u);
   if (G.vis.hasRock) ctx.drawImage(G.vis.rock, V.ox, V.oy, GW * u, GH * u);
-  if (w.thermo) { if (w.iceDirty) drawIceLayer(w); ctx.drawImage(G.vis.ice, V.ox, V.oy, GW * u, GH * u); }
+  if (w.thermo) {
+    if (w.iceDirty && !(G.time - (G.iceT || 0) < .12)) drawIceLayer(w);   // 化得很快时最多每秒重画 8 次
+    const v = G.vis; if (v.ice.width > 1) ctx.drawImage(v.ice, V.ox + v.iceX * u, V.oy + v.iceY * u, v.ice.width / PX * u, v.ice.height / PX * u);
+  }
   if (V.ox > 1) { ctx.fillStyle = G.th.grass[0]; ctx.fillRect(0, surfY - u * .3, V.ox, u * 1.4); ctx.fillRect(V.ox + GW * u, surfY - u * .3, W, u * 1.4); }
   if (V.oy + GH * u < H) { ctx.fillStyle = '#94603a'; ctx.fillRect(0, V.oy + GH * u, W, H); }
   drawDrains();
@@ -2430,7 +2470,10 @@ function drawFx() {
     else if (f.k === 'spark' || f.k === 'star') { const [x, y] = toS(f.x, f.y); ctx.fillStyle = f.k === 'star' ? `rgba(255,220,80,${a})` : `rgba(255,255,255,${a})`; ctx.beginPath(); ctx.arc(x, y, u * (f.k === 'star' ? .55 : .3), 0, 7); ctx.fill(); }
     else if (f.k === 'drip') { const [x, y] = toS(f.x, f.y); ctx.fillStyle = `rgba(120,200,255,${a})`; ctx.beginPath(); ctx.arc(x, y, u * .35, 0, 7); ctx.fill(); }
     else if (f.k === 'flake') { const [x, y] = toS(f.x, f.y); ctx.strokeStyle = `rgba(255,255,255,${a})`; ctx.lineWidth = u * .15; ctx.beginPath(); for (let k = 0; k < 3; k++) { const an = k * 1.047; ctx.moveTo(x - Math.cos(an) * u * .6, y - Math.sin(an) * u * .6); ctx.lineTo(x + Math.cos(an) * u * .6, y + Math.sin(an) * u * .6); } ctx.stroke(); }
-    else if (f.k === 'steam') { const [x, y] = toS(f.x, f.y); ctx.fillStyle = `rgba(255,255,255,${a * .55})`; ctx.beginPath(); ctx.arc(x, y, u * (.6 + f.t * 1.6) * f.s * 1.5, 0, 7); ctx.fill(); }
+    else if (f.k === 'steam') {
+      const p = f.t / f.life, [x, y] = toS(f.x, f.y), r = u * f.s * (1.2 + 3.2 * (1 - Math.pow(1 - p, 2)));
+      ctx.globalAlpha = Math.min(1, p * 6) * Math.pow(1 - p, 1.5) * .45; ctx.drawImage(STEAM, x - r, y - r, r * 2, r * 2); ctx.globalAlpha = 1;
+    }
     else if (f.k === 'wind') {   // 风：几条弯弯的白线
       const [x, y] = toS(f.x, f.y), m = Math.hypot(f.vx, f.vy) || 1, ux = f.vx / m, uy = f.vy / m, L = u * (2 + m * 1.2);
       ctx.strokeStyle = `rgba(255,255,255,${a * .8})`; ctx.lineWidth = u * .3; ctx.lineCap = 'round';
