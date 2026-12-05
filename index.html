@@ -187,7 +187,7 @@ body:not(.hall-hide) #hudL{visibility:hidden}
 
 <script>
 'use strict';
-const VERSION = 'v2.1';
+const VERSION = 'v2.2';
 const $ = s => document.querySelector(s);
 // ===================== 物理模拟（不碰 DOM，node 里也能跑） =====================
 // SIM-BEGIN
@@ -486,6 +486,7 @@ function thermo(w) {
 // ---------- 光：从太阳射出一条光线，碰到镜子就反射，碰到三棱镜就分成彩虹 ----------
 const RAINBOW = ['#ff5a5a', '#ffa53c', '#ffe14a', '#5fd35a', '#4fa8ff', '#9b6bff'];
 function rayHit(ox, oy, dx, dy, o) {   // 光线和物件：返回距离 t（没碰到是 Infinity）
+  if (o.gone) return Infinity;
   if (o.t === 'mirror') {
     const a = o.a * Math.PI / 180, mx = Math.cos(a) * o.len / 2, my = Math.sin(a) * o.len / 2;
     const ax = o.x - mx, ay = o.y - my, ex = 2 * mx, ey = 2 * my, den = dx * ey - dy * ex;
@@ -594,6 +595,7 @@ function objStep(w) {
   if (w.gusts.length) w.gusts = w.gusts.filter(g => g.life > 0);
   for (const f of w.fluffs) fluffStep(w, f);
   for (const c of w.clouds) {
+    if (c.gone) continue;
     const [gx, , s] = gustAt(w, c.x, c.y, SIM.GUST_R + c.w * .4);
     if (s) c.vx += gx * SIM.CLOUD_PUSH;
     c.vx *= 1 - SIM.CLOUD_DRAG; c.x += c.vx;
@@ -749,8 +751,7 @@ function digAt(w, x, y, r) {
   for (let cy = y0; cy <= y1; cy++) for (let cx = x0; cx <= x1; cx++) {
     const dx = cx + .5 - x, dy = cy + .5 - y; if (dx * dx + dy * dy >= r2) continue;
     const i = cy * GW + cx;
-    if (g[i] === DIRT || g[i] === SAND) { g[i] = EMPTY; w.wet[i] = 0; ch++; }
-    else if (g[i] === SNOW) { g[i] = EMPTY; w.frozen -= w.q[i]; w.q[i] = 0; w.iceDirty = true; ch++; }
+    if (g[i] === DIRT || g[i] === SAND) { g[i] = EMPTY; w.wet[i] = 0; ch++; }   // 冰和雪挖不动，只能化掉
   }
   return ch;
 }
@@ -760,13 +761,15 @@ function popWood(w, k) {
   for (let y = by; y < by + bh; y++) for (let x = bx; x < bx + bw; x++) if (w.grid[y * GW + x] === WOOD) { w.grid[y * GW + x] = EMPTY; w.wmap[y * GW + x] = -1; }
   return true;
 }
+// 点一下就“噗”地消失的物件（云 pop: 1）：手指点在它上面吗
+function popHit(o, x, y) { return !!o.pop && !o.gone && Math.abs(x - o.x) < (o.w || 4) / 2 + 1.5 && Math.abs(y - o.y) < 4.5; }
 function projRail(o, x, y) {
   if (!o.rail) return [o.x, o.y];
   const [ax, ay, bx, by] = o.rail, dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy;
   let t = l ? ((x - ax) * dx + (y - ay) * dy) / l : 0; t = Math.max(0, Math.min(1, t));
   return [ax + dx * t, ay + dy * t];
 }
-// 一个动作：[步数, 种类, ...]  0 挖土 x y  1 拔木塞 k  2 拖动物件 k x y  3 转镜子 k 角度  4 吹风 x y dx dy  5 剪绳子 k
+// 一个动作：[步数, 种类, ...]  0 挖土 x y  1 拔木塞 k  2 拖动物件 k x y  3 转镜子 k 角度  4 吹风 x y dx dy  5 剪绳子 k  6 点掉物件 k（pop 的云）
 function applyAction(w, e) {
   switch (e[1]) {
     case 0: return digAt(w, e[2], e[3], SIM.DIG_R);
@@ -775,6 +778,7 @@ function applyAction(w, e) {
     case 3: w.objs[e[2]].a = e[3]; return 1;
     case 4: w.gusts.push({ x: e[2], y: e[3], dx: e[4], dy: e[5], life: SIM.GUST_LIFE }); if (w.gusts.length > 48) w.gusts.shift(); return 1;
     case 5: { const b = w.objs[e[2]]; if (!b.rope) return 0; b.rope = null; w.ev.push({ t: 'cut', b }); return 1; }
+    case 6: { const o = w.objs[e[2]]; if (!o.pop || o.gone) return 0; o.gone = true; w.ev.push({ t: 'poof', o }); return 1; }
   }
   return 0;
 }
@@ -787,6 +791,7 @@ function hintActions(def) {
       if (h.length === 1) {
         const p = h[0];
         (def.wood || []).forEach((b, j) => { if (p[0] > b[0] - 1.5 && p[0] < b[0] + b[2] + 1.5 && p[1] > b[1] - 1.5 && p[1] < b[1] + b[3] + 1.5) out.push([t, 1, j]); });
+        (def.objs || []).forEach((o, j) => { if (popHit(o, p[0], p[1])) out.push([t, 6, j]); });
         return;
       }
       for (let i = 0; i < h.length - 1; i++) {
@@ -965,6 +970,42 @@ const LEVELS = [
     know: { e: '🏔️', zh: '有冷有热，水就会在冰、水、水蒸气之间变来变去。', en: 'Heat and cold change water into ice or steam.', w: ['winter', '冬天'] } },
 
   // ---------- 世界 ③ 阳光森林：光 ----------
+  // 前 5 关只要“拿走挡光的东西”（点木板、点云、挖土堆），小朋友先看懂：东西挡住光，拿走就亮了
+  { name: { zh: '拿走木板', en: 'Move the Board' }, f: 0, surf: 40, vk: 'sf1',
+    shapes: [],
+    sun: { x: 60, y: -4, a: 90, w: 8 },
+    wood: [[47, 21, 26, 4]],
+    seed: [60, 46], bugs: [[56, 29, 1], [64, 29, 1], [60, 35, 1]], light: 120,
+    hint: [[[60, 23]]],
+    know: { e: '🪵', zh: '木头不透光，会把阳光挡住。', en: 'Wood blocks the sunlight.', w: ['block', '挡住'] } },
+  { name: { zh: '点点云朵', en: 'Tap the Cloud' }, f: 1, surf: 40, vk: 'sf2',
+    shapes: [],
+    sun: { x: 60, y: -4, a: 90, w: 8 },
+    objs: [{ t: 'cloud', x: 60, y: 14, w: 22, pop: 1 }],
+    seed: [60, 46], bugs: [[56, 25, 1], [64, 29, 1], [60, 35, 1]], light: 120,
+    hint: [[[60, 14]]],
+    know: { e: '🌤️', zh: '云飘走了，太阳就出来了。', en: 'When the clouds go, the sun comes out.', w: ['sunny', '晴天'] } },
+  { name: { zh: '三朵云', en: 'Three Clouds' }, f: 2, surf: 40, vk: 'sf3',
+    shapes: [],
+    sun: { x: 60, y: -4, a: 90, w: 8 },
+    objs: [{ t: 'cloud', x: 55, y: 6, w: 16, pop: 1 }, { t: 'cloud', x: 66, y: 15, w: 16, pop: 1 }, { t: 'cloud', x: 59, y: 25, w: 18, pop: 1 }],
+    seed: [60, 46], bugs: [[57, 20, 1], [63, 31, 1], [60, 36, 1]], light: 120,
+    hint: [[[59, 25]], [[66, 15]], [[55, 6]]],
+    know: { e: '☁️', zh: '云越多，天就越暗。', en: 'More clouds make the sky darker.', w: ['dark', '暗'] } },
+  { name: { zh: '挖开土堆', en: 'Dig the Hill' }, f: 3, surf: 40, vk: 'sf4',
+    shapes: [{ k: 'D', c: [[44, 40], [44, 27]], r: 6 }],
+    sun: { x: 4, y: 22, aim: [72, 36], w: 8 },
+    seed: [72, 46], bugs: [[24, 26, 1], [58, 33, 1], [65, 34.5, 1]], light: 120,
+    hint: [[[36, 29.5], [52, 32.8]]],
+    know: { e: '⛰️', zh: '泥土不透光，挖开一条路，阳光就过来了。', en: 'Dirt blocks light. Dig a path and the sun gets through.', w: ['dig', '挖'] } },
+  { name: { zh: '全都拿走', en: 'Clear the Way' }, f: 4, surf: 40, vk: 'sf5',
+    shapes: [],
+    sun: { x: 60, y: -4, a: 90, w: 8 },
+    wood: [[48, 22, 24, 4]],
+    objs: [{ t: 'cloud', x: 60, y: 9, w: 20, pop: 1 }],
+    seed: [60, 46], bugs: [[57, 17, 1], [63, 30, 1], [60, 35, 1]], light: 120,
+    hint: [[[60, 9]], [[60, 24]]],
+    know: { e: '🌞', zh: '把挡光的东西都拿走，阳光就能照到芽芽。', en: 'Clear away what blocks the light, and the sun reaches Sprout.', w: ['shine', '照耀'] } },
   { name: { zh: '光走直线', en: 'Light Goes Straight' }, f: 0, surf: 40,
     shapes: [{ k: 'D', c: [[50, 32]], r: 14 }, { k: 'D', b: [36, 32, 28, 8] }],
     sun: { x: 6, y: 2, a: 22.4 },
@@ -1184,20 +1225,25 @@ const FLOWERS = [
   { e: '🌹', c: '#ef4b5a', m: '#ffb4a2', n: 8 }, { e: '🏵️', c: '#ff9f1c', m: '#ffe066', n: 10 }, { e: '💮', c: '#fbcfe8', m: '#f472b6', n: 6 },
   { e: '💐', c: '#6fb6ff', m: '#fde047', n: 8 },
 ];
-// 每个世界 10 关；th 是画面风格（天空上下两种颜色、草地三种颜色、泥土上罩的颜色、背景）
+// 每个世界 n 关（没写就是 10 关）；th 是画面风格（天空上下两种颜色、草地三种颜色、泥土上罩的颜色、背景）
 const WORLDS = [
   { icon: '🌱', zh: '泥土花园', en: 'Mud Garden', sub: { zh: '水和重力', en: 'Water & gravity' },
     th: { sky: ['#6ec1ff', '#d9f2ff'], grass: ['#4fa83a', '#7fd35a', '#6cc84a'], tint: null, bg: 'garden' } },
   { icon: '❄️', zh: '冰雪山坡', en: 'Snowy Hill', sub: { zh: '冷和热', en: 'Hot & cold' },
     th: { sky: ['#8fb8e8', '#eef6ff'], grass: ['#e8f1fb', '#ffffff', '#d6e6f7'], tint: 'rgba(170,200,255,.22)', bg: 'snow' } },
-  { icon: '☀️', zh: '阳光森林', en: 'Sunny Forest', sub: { zh: '光', en: 'Light' },
+  { icon: '☀️', zh: '阳光森林', en: 'Sunny Forest', sub: { zh: '光', en: 'Light' }, n: 15,
     th: { sky: ['#5fb4e6', '#d8f1ff'], grass: ['#3f8f3a', '#69c04f', '#57ad42'], tint: 'rgba(90,60,20,.1)', bg: 'forest' } },
   { icon: '🌬️', zh: '风车山谷', en: 'Windy Valley', sub: { zh: '风和空气', en: 'Wind & air' },
     th: { sky: ['#78c8f0', '#e6f8ff'], grass: ['#5fae45', '#93d86a', '#7cc85a'], tint: 'rgba(255,230,160,.08)', bg: 'hills' } },
   { icon: '🔧', zh: '工具小屋', en: 'Tool Shed', sub: { zh: '简单机械', en: 'Simple machines' },
     th: { sky: ['#e9c99a', '#fbeed6'], grass: ['#a8743f', '#c99059', '#b98048'], tint: 'rgba(120,70,30,.12)', bg: 'shed' } },
 ];
-const worldOf = L => Math.floor((L - 1) / 10);
+WORLDS.forEach(wd => { wd.n = wd.n || 10; });
+const W0 = []; { let s = 0; for (const wd of WORLDS) { W0.push(s); s += wd.n; } }   // 每个世界的第一关前面有几关
+const worldOf = L => { let i = 0; while (i + 1 < W0.length && L > W0[i + 1]) i++; return i; };
+const lvIdx = L => L - 1 - W0[worldOf(L)];   // 这一关是世界里的第几关（从 0 数）
+// 知识卡语音的名字：老关卡还是 k1…k50（文件不用改名），新加的关卡自己带 vk
+{ let k = 0; for (const d of LEVELS) if (!d.vk) d.vk = 'k' + (++k); }
 const TXT = {
   zh: { play: '开始', back: '返回', paused: '休息一下', resume: '继续', restart: '重新开始', levels: '选关', next: '下一关', again: '再玩一次',
     replay: '慢动作再看', replaying: '🐢 慢动作回放', skip: '跳过', hint: '提示', learned: '今天学到', soon: '即将开放', bloom: '芽芽开花啦！',
@@ -1215,9 +1261,14 @@ const TXT = {
 const SAVE_KEY = 'sprout-garden-v1';
 const save = { stars: {}, music: true, sfx: true, voice: true, lang: 'zh', world: 0 };
 try { Object.assign(save, JSON.parse(localStorage.getItem(SAVE_KEY) || '{}')); } catch (e) {}
+// v2.2 在阳光森林前面加了 5 关：旧存档的关卡号（= k 后面的数字）换成新的关卡号
+if (!save.lv) {
+  const st = {}; for (const [k, v] of Object.entries(save.stars || {})) { const L = LEVELS.findIndex(d => d.vk === 'k' + k) + 1; if (L) st[L] = v; }
+  save.stars = st; save.lv = 2; persist();
+}
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
 const tx = k => TXT[save.lang][k];
-const isOpen = L => (L - 1) % 10 < 3 || save.stars[L - 1] != null;   // 每个世界前 3 关直接开放
+const isOpen = L => lvIdx(L) < 3 || save.stars[L - 1] != null || save.stars[L] != null;   // 每个世界前 3 关直接开放
 
 // ===================== 声音 =====================
 const Snd = (() => {
@@ -1316,6 +1367,8 @@ const VOICE = {
     "cut": ["咔嚓，剪断啦！"],
     "mill": ["转起来啦，闸门打开啦！"],
     "smash": ["砰！撞开啦！"],
+    "board": ["木板拿走啦！"],
+    "poof": ["噗，云飘走啦！","云朵不见啦！"],
     "k1": ["水总是往低处流。"],
     "k2": ["石头挡住了路，水会绕着走。"],
     "k3": ["水静下来以后，水面总是平平的。"],
@@ -1365,7 +1418,12 @@ const VOICE = {
     "k47": ["又重又快的东西，撞上去力气更大。"],
     "k48": ["重重地压下跷跷板，另一头能把东西弹得高高的。"],
     "k49": ["一个推着一个，小机关连起来就变成大机器。"],
-    "k50": ["斜坡、水车和闸门连在一起，就成了一台大机器。"]
+    "k50": ["斜坡、水车和闸门连在一起，就成了一台大机器。"],
+    "sf1": ["木头不透光，会把阳光挡住。"],
+    "sf2": ["云飘走了，太阳就出来了。"],
+    "sf3": ["云越多，天就越暗。"],
+    "sf4": ["泥土不透光，挖开一条路，阳光就过来了。"],
+    "sf5": ["把挡光的东西都拿走，阳光就能照到芽芽。"]
   },
   "en": {
     "start": ["Help Sprout get a drink!","Dig with your finger!"],
@@ -1391,6 +1449,8 @@ const VOICE = {
     "cut": ["Snip! The rope is cut!"],
     "mill": ["It spins! The gate is open!"],
     "smash": ["Bang! It broke through!"],
+    "board": ["The board is gone!"],
+    "poof": ["Poof! The cloud is gone!","Bye-bye, cloud!"],
     "k1": ["Water always flows down."],
     "k2": ["Water goes around rocks."],
     "k3": ["Still water has a flat top."],
@@ -1441,6 +1501,11 @@ const VOICE = {
     "k48": ["A seesaw can launch things high into the air."],
     "k49": ["One thing pushes the next, like a chain."],
     "k50": ["Ramps, wheels and gates make a big machine."],
+    "sf1": ["Wood blocks the sunlight."],
+    "sf2": ["When the clouds go, the sun comes out."],
+    "sf3": ["More clouds make the sky darker."],
+    "sf4": ["Dirt blocks light. Dig a path and the sun gets through."],
+    "sf5": ["Clear away what blocks the light, and the sun reaches Sprout."],
     "w_water": ["water"],
     "w_rock": ["rock"],
     "w_pool": ["pool"],
@@ -1489,7 +1554,12 @@ const VOICE = {
     "w_heavy": ["heavy"],
     "w_lever": ["lever"],
     "w_chain": ["chain"],
-    "w_machine": ["machine"]
+    "w_machine": ["machine"],
+    "w_block": ["block"],
+    "w_sunny": ["sunny"],
+    "w_dark": ["dark"],
+    "w_dig": ["dig"],
+    "w_shine": ["shine"]
   }
 };
 // VOICE-END
@@ -1777,7 +1847,7 @@ function startLevel(L, replay) {
     idle: 0, drinkT: 0, saidDrink: false, saidSand: false, fx: [], ghost: null, said: {}, litT: 0, wasLit: false });
   G.ptrs.clear(); layout();
   if (replay) { G.mode = 'replay'; G.rlog = G.log.slice(); G.ri = 0; G.replayStop = G.winStep + 110; G.hintT = -1; }
-  else { G.mode = 'play'; G.log = []; G.slow = false; G.tut = (L - 1) % 10 === 0 && !save.stars[L]; G.hintT = G.tut ? 0 : -1; say(startGroup(G.def), 2); }
+  else { G.mode = 'play'; G.log = []; G.slow = false; G.tut = lvIdx(L) === 0 && !save.stars[L]; G.hintT = G.tut ? 0 : -1; say(startGroup(G.def), 2); }
   showScreen(null); syncHud();
 }
 function sayOnce(g, pri = 3) { if (G.said[g] || G.mode !== 'play') return; G.said[g] = true; say(g, pri); }
@@ -1829,7 +1899,7 @@ function doDig(x, y) {
 }
 function doWood(k) {
   const w = G.w; if (!act([1, k])) return;
-  woodFx(w.wood[k].b); Snd.wood(); say('plug', 3);
+  woodFx(w.wood[k].b); Snd.wood(); say(w.sun ? 'board' : 'plug', 3);
 }
 const segX = (ax, ay, bx, by, cx, cy, dx, dy) => {   // 两条线段相交吗
   const d = (bx - ax) * (dy - cy) - (by - ay) * (dx - cx); if (!d) return false;
@@ -1864,6 +1934,8 @@ cv.addEventListener('pointerdown', e => {
   const p = toL(e.clientX, e.clientY), now = performance.now();
   const k = woodAt(p);
   if (k >= 0) { doWood(k); G.ptrs.set(e.pointerId, null); return; }
+  const po = G.w.objs.find(o => popHit(o, p.x, p.y));
+  if (po) { act([6, po.k]); G.ptrs.set(e.pointerId, null); return; }
   const o = grabAt(p);
   if (o && o.t === 'mirror') { G.ptrs.set(e.pointerId, { k: 'rot', o, a0: o.a, ang0: Math.atan2(p.y - o.y, p.x - o.x), p0: p, moved: false }); Snd.click(); return; }
   if (o) { G.ptrs.set(e.pointerId, { k: 'drag', o, offx: o.x - p.x, offy: o.y - p.y, lx: o.x, ly: o.y }); Snd.click(); return; }
@@ -1888,7 +1960,7 @@ cv.addEventListener('pointermove', e => {
 });
 const endPtr = e => {
   const pt = G.ptrs.get(e.pointerId); G.ptrs.delete(e.pointerId);
-  if (pt && pt.k === 'rot' && !pt.moved && G.mode === 'play' && !G.won) { act([3, pt.o.k, (pt.o.a + 15) % 180]); Snd.clack(); }   // 点一下镜子：转 15°
+  if (pt && pt.k === 'rot' && !pt.moved && G.mode === 'play' && !G.won) { act([3, pt.o.k, (Math.floor(pt.o.a / 45) * 45 + 45) % 180]); Snd.clack(); }   // 点一下镜子：转到下一个 45°（0 → 45 → 90 → 135）
 };
 cv.addEventListener('pointerup', endPtr); cv.addEventListener('pointercancel', endPtr);
 
@@ -1942,6 +2014,7 @@ function afterStep() {
       case 'thud': Snd.thud(e.s); break;
       case 'cut': Snd.snip(); puff('spark', e.b.x, e.b.y - 3, 4, 8); sayOnce('cut'); break;
       case 'clack': Snd.clack(); break;
+      case 'poof': puff('steam', e.o.x, e.o.y, 14, e.o.w * .9); puff('star', e.o.x, e.o.y, 6, 10); Snd.pop(); say('poof', 3); break;
     }
   }
   w.ev.length = 0;
@@ -1963,6 +2036,7 @@ function applyReplay() {
     else if (e[1] === 2 || e[1] === 3) { const o = w.objs[e[2]]; G.ghost = { x: o.x, y: o.y, t: G.time }; }
     else if (e[1] === 4) { G.ghost = { x: e[2], y: e[3], t: G.time }; G.fx.push({ k: 'wind', x: e[2], y: e[3], vx: e[4], vy: e[5], life: .7, t: 0 }); }
     else if (e[1] === 5) { const b = w.objs[e[2]]; G.ghost = { x: b.x, y: b.y - 4, t: G.time }; }
+    else if (e[1] === 6) { const o = w.objs[e[2]]; G.ghost = { x: o.x, y: o.y, t: G.time }; }
   }
 }
 function endReplay() { G.mode = 'play'; G.won = true; G.winShown = true; syncHud(); showWin(false); }
@@ -2164,6 +2238,7 @@ function drawCloud(c) {
   const k = c.full ? c.store / c.full : c.catch ? Math.min(1, c.store / 40) : 0;
   const col = c.catch ? `rgb(${255 - k * 80 | 0},${255 - k * 65 | 0},${255 - k * 40 | 0})` : rainy ? `rgb(${215 - k * 50 | 0},${225 - k * 45 | 0},${238 - k * 30 | 0})` : '#ffffff';
   ctx.save(); ctx.translate(x, y);
+  if (c.pop) { const b = 1 + Math.sin(G.time * 3 + c.k * 1.7) * .035; ctx.scale(b, 2 - b); }   // 点了会消失的云：轻轻地一鼓一鼓，像在说“点我”
   ctx.fillStyle = 'rgba(60,80,110,.18)';
   ctx.beginPath(); ctx.ellipse(0, u * 1.9, hw * u * .9, u * .8, 0, 0, 7); ctx.fill();
   ctx.fillStyle = col;
@@ -2213,6 +2288,7 @@ function drawTarget() {
 function drawObjs() {
   const u = V.sc, w = G.w, t = G.time;
   for (const o of w.objs) {
+    if (o.gone) continue;
     const [x, y] = toS(o.x, o.y);
     ctx.save();
     switch (o.t) {
@@ -2618,11 +2694,11 @@ function goSelect() {
   G.mode = 'select'; G.paused = false; syncHud();
   const cw = Math.max(0, Math.min(WORLDS.length - 1, save.world | 0));
   $('#wtabs').innerHTML = WORLDS.map((wd, i) => {
-    const n = LEVELS.slice(i * 10, i * 10 + 10).filter((_, k) => save.stars[i * 10 + k + 1] != null).length;
-    return `<button class="${i === cw ? 'on' : ''}" data-w="${i}">${wd.icon} ${wd[save.lang]}<small>${wd.sub[save.lang]} · ${n}/10</small></button>`;
+    let n = 0; for (let L = W0[i] + 1; L <= W0[i] + wd.n; L++) if (save.stars[L] != null) n++;
+    return `<button class="${i === cw ? 'on' : ''}" data-w="${i}">${wd.icon} ${wd[save.lang]}<small>${wd.sub[save.lang]} · ${n}/${wd.n}</small></button>`;
   }).join('');
   let h = '';
-  for (let L = cw * 10 + 1; L <= Math.min(LEVELS.length, cw * 10 + 10); L++) {
+  for (let L = W0[cw] + 1; L <= Math.min(LEVELS.length, W0[cw] + WORLDS[cw].n); L++) {
     const open = isOpen(L), st = save.stars[L], f = FLOWERS[LEVELS[L - 1].f];
     const bugs = st == null ? '' : [0, 1, 2].map(i => i < st ? '🐞' : '<i>🐞</i>').join('');
     h += `<button class="lv ${open ? '' : 'lock'}" data-l="${L}"><span>${L}</span><span class="fl">${!open ? '🔒' : st != null ? f.e : '🌱'}</span><span class="bg">${bugs}</span></button>`;
@@ -2644,7 +2720,7 @@ function showWin(speak) {
   $('#kW').innerHTML = en ? `🔤 <b>${k.w[0]}</b> · ${k.w[1]}` : `${tx('word')}：<b>${k.w[0]}</b> 🔊`;
   $('#nextBtn').style.display = G.L < LEVELS.length ? '' : 'none';
   showScreen('win');
-  if (speak) setTimeout(() => say('k' + G.L, 8), 500);
+  if (speak) setTimeout(() => say(G.def.vk, 8), 500);
 }
 function showFail() {
   $('#fTitle').textContent = tx('short');
@@ -2672,7 +2748,7 @@ $('#skipBtn').addEventListener('click', () => { Snd.click(); endReplay(); });
 $('#againBtn').addEventListener('click', () => { Snd.click(); startLevel(G.L); });
 $('#nextBtn').addEventListener('click', () => { Snd.click(); if (G.L < LEVELS.length) startLevel(G.L + 1); else goSelect(); });
 $('#wLevels').addEventListener('click', () => { Snd.click(); goSelect(); });
-$('#kSay').addEventListener('click', () => say('k' + G.L, 9));
+$('#kSay').addEventListener('click', () => say(G.def.vk, 9));
 $('#kW').addEventListener('click', () => say('w_' + G.def.know.w[0], 9, 'en'));
 $('#fRetry').addEventListener('click', () => { Snd.click(); startLevel(G.L); });
 $('#fHint').addEventListener('click', () => { Snd.click(); startLevel(G.L); G.hintT = 0; });
