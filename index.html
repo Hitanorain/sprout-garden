@@ -187,7 +187,7 @@ body:not(.hall-hide) #hudL{visibility:hidden}
 
 <script>
 'use strict';
-const VERSION = 'v2.2';
+const VERSION = 'v2.2.1';
 const $ = s => document.querySelector(s);
 // ===================== 物理模拟（不碰 DOM，node 里也能跑） =====================
 // SIM-BEGIN
@@ -196,7 +196,7 @@ const EMPTY = 0, DIRT = 1, ROCK = 2, WOOD = 3, SAND = 4, ICE = 5, SNOW = 6;
 const SIM = { G: 0.02, HR: 1.6, RHO0: 2.2, K: 0.05, KN: 0.1, VMAX: 0.85, DAMP: 0.996, SPACE: 0.72, SUB: 2, VISC: 0.1, FRIC: 0.998, COH: 0.3,
   SAND_CAP: 2, SAND_SEARCH: 200, SAND_RATE: 0.02, SEED_R: 3.4, SEED_RATE: 3, BUG_R: 2.6, BUG_HITS: 3, DIG_R: 2.7, MAXP: 1600,
   // 冷和热：温度场 T（火石 = 1，冰石 = -1，慢慢扩散、慢慢变回 0）
-  TD: 0.6, TDECAY: 0.006, SRC_R: 2.2, ICE_T: 3, SNOW_T: 2, ICE_SINK: 0.1, EVAP_T: 0.7, EVAP: 0.04, FREEZE_T: -0.3, FREEZE: 0.12, WARM_T: 90, STEAM_DELAY: 50,
+  TD: 0.6, TDECAY: 0.006, SRC_R: 2.2, ICE_T: 3, SNOW_T: 2, ICE_SINK: 0.1, EVAP_T: 0.7, EVAP: 0.04, FREEZE_T: -0.3, FREEZE: 0.12, WARM_T: 90, STEAM_DELAY: 50, ROT_GEAR: 0.5,
   // 光
   LIGHT_HEAT: 0.5, LIGHT_R: 2.2, BUG_LIT: 18, PLANT_H: 7,
   // 风
@@ -1937,7 +1937,7 @@ cv.addEventListener('pointerdown', e => {
   const po = G.w.objs.find(o => popHit(o, p.x, p.y));
   if (po) { act([6, po.k]); G.ptrs.set(e.pointerId, null); return; }
   const o = grabAt(p);
-  if (o && o.t === 'mirror') { G.ptrs.set(e.pointerId, { k: 'rot', o, a0: o.a, ang0: Math.atan2(p.y - o.y, p.x - o.x), p0: p, moved: false }); Snd.click(); return; }
+  if (o && o.t === 'mirror') { G.ptrs.set(e.pointerId, { k: 'rot', o, af: o.a, ang: Math.atan2(p.y - o.y, p.x - o.x), p0: p, moved: false }); Snd.click(); return; }
   if (o) { G.ptrs.set(e.pointerId, { k: 'drag', o, offx: o.x - p.x, offy: o.y - p.y, lx: o.x, ly: o.y }); Snd.click(); return; }
   const pt = { k: 'swipe', prev: p, gp: p, gt: now };
   G.ptrs.set(e.pointerId, pt);
@@ -1952,10 +1952,15 @@ cv.addEventListener('pointermove', e => {
     const o = pt.o, [x, y] = projRail(o, p.x + pt.offx, p.y + pt.offy);
     if (Math.hypot(x - pt.lx, y - pt.ly) > .15) { act([2, o.k, x, y]); pt.lx = x; pt.ly = y; }
   } else if (pt.k === 'rot') {
-    const o = pt.o; if (Math.hypot(p.x - pt.p0.x, p.y - pt.p0.y) > 1) pt.moved = true;
-    if (!pt.moved || Math.hypot(p.x - o.x, p.y - o.y) < 1.2) return;
-    const da = (Math.atan2(p.y - o.y, p.x - o.x) - pt.ang0) * 180 / Math.PI, a = ((Math.round((pt.a0 + da) / 5) * 5) % 180 + 180) % 180;
-    if (a !== o.a) { act([3, o.k, a]); Snd.clack(); }
+    // 转镜子：手指转一圈，镜子只转小半圈（离中心越近转得越慢），每 15° 有一个“咔哒”吸附点，好停在想要的角度
+    const o = pt.o, dist = Math.hypot(p.x - o.x, p.y - o.y), ang = Math.atan2(p.y - o.y, p.x - o.x);
+    if (Math.hypot(p.x - pt.p0.x, p.y - pt.p0.y) > 1.5) pt.moved = true;
+    if (dist < 1.5) { pt.ang = ang; return; }
+    if (!pt.moved) return;
+    let d = ang - pt.ang; d -= Math.round(d / (2 * Math.PI)) * 2 * Math.PI; pt.ang = ang;
+    pt.af += d * 180 / Math.PI * SIM.ROT_GEAR * Math.min(1, Math.max(.6, dist / 6));
+    const n15 = Math.round(pt.af / 15) * 15, raw = Math.abs(pt.af - n15) < 5 ? n15 : Math.round(pt.af / 5) * 5, a = (raw % 180 + 180) % 180;
+    if (a !== o.a) { act([3, o.k, a]); if (a % 15 === 0) Snd.clack(); }
   }
 });
 const endPtr = e => {
