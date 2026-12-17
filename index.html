@@ -187,7 +187,7 @@ body:not(.hall-hide) #hudL{visibility:hidden}
 
 <script>
 'use strict';
-const VERSION = 'v2.2.1';
+const VERSION = 'v2.3.0';
 const $ = s => document.querySelector(s);
 // ===================== 物理模拟（不碰 DOM，node 里也能跑） =====================
 // SIM-BEGIN
@@ -198,9 +198,9 @@ const SIM = { G: 0.02, HR: 1.6, RHO0: 2.2, K: 0.05, KN: 0.1, VMAX: 0.85, DAMP: 0
   // 冷和热：温度场 T（火石 = 1，冰石 = -1，慢慢扩散、慢慢变回 0）
   TD: 0.6, TDECAY: 0.006, SRC_R: 2.2, ICE_T: 3, SNOW_T: 2, ICE_SINK: 0.1, EVAP_T: 0.7, EVAP: 0.04, FREEZE_T: -0.3, FREEZE: 0.12, WARM_T: 90, STEAM_DELAY: 50, ROT_GEAR: 0.5,
   // 光
-  LIGHT_HEAT: 0.5, LIGHT_R: 2.2, BUG_LIT: 18, PLANT_H: 7,
+  LIGHT_HEAT: 0.5, LIGHT_R: 2.2, BUG_LIT: 18, PLANT_H: 7, SUN_HOT: 0.8,
   // 风
-  GUST_LIFE: 22, GUST_R: 6, GUST_PUSH: 0.018, FLUFF_G: 0.004, FLUFF_DRAG: 0.025, FLUFF_VMAX: 0.5, CLOUD_PUSH: 0.01, CLOUD_DRAG: 0.06, UPDRAFT: 0.011, FLUFF_LIFT: 0.12, FLUFF_HOME: 300, RAIN_EVERY: 3, SOAK_RATE: 0.01,
+  GUST_LIFE: 22, GUST_R: 6, GUST_PUSH: 0.018, FLUFF_G: 0.004, FLUFF_DRAG: 0.025, FLUFF_VMAX: 0.5, CLOUD_PUSH: 0.01, CLOUD_DRAG: 0.06, UPDRAFT: 0.011, FLUFF_LIFT: 0.06, FLUFF_HOPW: 0.025, FLUFF_HOP: 0.7, FLUFF_HOME: 240, RAIN_EVERY: 3, SOAK_RATE: 0.01,
   // 机械
   BALL_G: 0.02, BALL_E: 0.2, HIT_P: 2.0, LEVER_HIT: 0.35, RHO_N: 1.9 };
 
@@ -401,7 +401,7 @@ function absorb(w) {
     const cx = Math.floor(X), cy = Math.floor(Y);
     if (cx < 1 || cy < 1 || cx >= GW - 1 || cy >= GH - 1) continue;
     const c = cy * GW + cx;
-    if (w.def.soak && g[c + GW] === DIRT && hp(w, i, 41) < SIM.SOAK_RATE) { w.lost++; killP(w, i); continue; }   // 雨水渗进泥土里
+    if (w.def.soak && (w.def.soak === true || cy < w.def.soak) && g[c + GW] === DIRT && hp(w, i, 41) < SIM.SOAK_RATE) { w.lost++; killP(w, i); continue; }   // 雨水渗进泥土里
     if (g[c + GW] !== SAND && g[c - 1] !== SAND && g[c + 1] !== SAND) continue;
     if (((w.step * 7919 + i * 104729) >>> 0) % 1000 >= SIM.SAND_RATE * 1000) continue;   // 慢慢渗，不是一下子吸光
     let hit = -1;
@@ -525,6 +525,8 @@ function light(w) {
       const nt = Math.min(end, t + STEP), x = ox + dx * nt, y = oy + dy * nt;
       if (x < -2 || x > GW + 2 || y > GH + 1 || y < -30) { t = nt; stop = true; break; }
       const k = cellAt(w, x, y);
+      // 夏天的大太阳（sun.hot）：照到的地方热乎乎的，水被晒热就变成水蒸气
+      if (sun.hot && k === EMPTY && y >= 0 && w.T) { const c = Math.floor(y) * GW + Math.floor(x); if (w.T[c] < SIM.SUN_HOT) w.T[c] = Math.min(SIM.SUN_HOT, w.T[c] + .08); }
       if (y >= 0 && k !== EMPTY) {
         const c = Math.floor(y) * GW + Math.floor(x);
         if (k === ICE) { if (w.melt && !heated.has(c)) { heated.add(c); w.melt[c] += SIM.LIGHT_HEAT; if (w.T[c] < .5) w.T[c] += .2; } }
@@ -570,21 +572,30 @@ function fluffStep(w, f) {
     if (gs < .6 && !hot) return;
     f.stick = false; f.vx = gx * SIM.GUST_PUSH; f.vy = gy * SIM.GUST_PUSH; w.ev.push({ t: 'fly' }); return;
   }
+  const g = w.grid;
+  // 卡进了泥土里（比如在墙角挤进去）：先把种子推回到空的地方
+  if (solid(g, f.x, f.y)) { for (let k = 1; k <= 12; k++) { if (!solid(g, f.x, f.y - k * .5)) { f.y -= k * .5; break; } } f.vy = Math.min(f.vy, 0); }
   f.vy += SIM.FLUFF_G;
   for (const c of w.camps) if (Math.abs(f.x - c.x) < (c.w || 3) && f.y < c.y && f.y > c.y - (c.h || 40)) f.vy -= SIM.UPDRAFT * (1 - (c.y - f.y) / (c.h || 40) * .5);
-  const [gx, gy, gs] = gustAt(w, f.x, f.y, SIM.GUST_R);
+  const [gx, gy, gs] = gustAt(w, f.x, f.y, SIM.GUST_R + 1.5);
   f.vx += gx * SIM.GUST_PUSH; f.vy += gy * SIM.GUST_PUSH;
-  if (f.land && gs > .6) f.vy -= SIM.FLUFF_LIFT;   // 落在地上的种子，被风一吹又跳起来
+  // 贴着地面的风会被地面挡住往上拐：落在地上的种子，风一吹就轻轻跳起来；
+  // 掉进坑里（旁边有墙）的种子，风只能往上走，一直把它托出坑
+  if (gs > .3 && (f.land || solid(g, f.x, f.y + 2.2))) {
+    let pit = false; for (let d = 1; d <= 4 && !pit; d++) pit = solid(g, f.x - d, f.y - .5) || solid(g, f.x + d, f.y - .5);
+    if (pit) f.vy -= SIM.FLUFF_LIFT * Math.min(2.5, gs);
+    else f.vy = Math.min(f.vy, -SIM.FLUFF_HOPW * Math.min(2, gs));
+  }
   f.vx *= 1 - SIM.FLUFF_DRAG; f.vy *= 1 - SIM.FLUFF_DRAG;
   const sp = Math.hypot(f.vx, f.vy); if (sp > SIM.FLUFF_VMAX) { f.vx *= SIM.FLUFF_VMAX / sp; f.vy *= SIM.FLUFF_VMAX / sp; }
-  const g = w.grid;
   let nx = f.x + f.vx; if (nx < 1 || nx > GW - 1 || solid(g, nx, f.y)) { f.vx *= -.3; nx = f.x; } f.x = nx;
   let ny = f.y + f.vy; f.land = false;
   if (ny < -25) { ny = -25; f.vy = 0; }
   if (solid(g, f.x, ny + .6)) { if (f.vy > 0) { f.land = true; f.vx *= .7; } f.vy = 0; ny = f.y; }
   f.y = ny;
   // 落在地上一动不动太久（比如卡在墙角）：种子飘回蒲公英上，可以重新吹
-  if (f.land && Math.abs(f.vx) < .02) { if (++f.still > SIM.FLUFF_HOME) { f.still = 0; f.pop = 30; w.ev.push({ t: 'home', x: f.x, y: f.y }); return; } } else f.still = 0;
+  // （在坑里来回滑也算：只要一直贴着地面就数着，飞起来一会儿才慢慢减回去）
+  if (f.land) { if (++f.still > SIM.FLUFF_HOME) { f.still = 0; f.pop = 30; w.ev.push({ t: 'home', x: f.x, y: f.y }); return; } } else f.still = Math.max(0, f.still - 2);
   for (const t of w.thorns) if (Math.hypot(f.x - t.x, f.y - t.y) < (t.r || 2.5)) { f.pop = 50; w.ev.push({ t: 'thorn', x: f.x, y: f.y }); return; }
   for (const b of w.bugs) if (!b.got && Math.hypot(f.x - b.x, f.y - b.y) < SIM.BUG_R) { b.got = true; w.ev.push({ t: 'bug', b }); }
   const tg = w.def.target;
@@ -769,7 +780,7 @@ function projRail(o, x, y) {
   let t = l ? ((x - ax) * dx + (y - ay) * dy) / l : 0; t = Math.max(0, Math.min(1, t));
   return [ax + dx * t, ay + dy * t];
 }
-// 一个动作：[步数, 种类, ...]  0 挖土 x y  1 拔木塞 k  2 拖动物件 k x y  3 转镜子 k 角度  4 吹风 x y dx dy  5 剪绳子 k  6 点掉物件 k（pop 的云）
+// 一个动作：[步数, 种类, ...]  0 挖土 x y  1 拔木塞 k  2 拖动物件 k x y  3 转镜子 k 角度  4 吹风 x y dx dy  5 剪绳子 k  6 点掉物件 k（pop 的云）  7 点一下落地的种子 k（跳起来）
 function applyAction(w, e) {
   switch (e[1]) {
     case 0: return digAt(w, e[2], e[3], SIM.DIG_R);
@@ -779,6 +790,7 @@ function applyAction(w, e) {
     case 4: w.gusts.push({ x: e[2], y: e[3], dx: e[4], dy: e[5], life: SIM.GUST_LIFE }); if (w.gusts.length > 48) w.gusts.shift(); return 1;
     case 5: { const b = w.objs[e[2]]; if (!b.rope) return 0; b.rope = null; w.ev.push({ t: 'cut', b }); return 1; }
     case 6: { const o = w.objs[e[2]]; if (!o.pop || o.gone) return 0; o.gone = true; w.ev.push({ t: 'poof', o }); return 1; }
+    case 7: { const f = w.objs[e[2]]; if (f.t !== 'fluff' || f.stick || f.pop > 0 || w.fluffDone) return 0; f.vy = -SIM.FLUFF_HOP; f.land = false; w.ev.push({ t: 'fly' }); return 1; }
   }
   return 0;
 }
@@ -1099,13 +1111,13 @@ const LEVELS = [
     shapes: [{ k: 'E', b: [20, 40, 8, 17] }, { k: 'E', c: [[28, 54.5], [48, 54.5]], r: 2.2 }],
     objs: [{ t: 'fluff', x: 23, y: 55.5 }, { t: 'camp', x: 46, y: 56, h: 44, rail: [24, 56, 46, 56] }],
     target: [92, 39, 6], seed: [92, 43], bugs: [[24, 30, 1], [24, 15, 1], [60, 24, 1]],
-    hint: [{ k: 'drag', o: 1, to: [24, 56] }, { k: 'wind', rel: 1, p: [[-8, 2], [24, -2]] }, { k: 'wind', rel: 1, p: [[-8, 2], [24, -4]] }, { k: 'wind', rel: 1, p: [[-8, 0], [6, -1]] }], ht: [0, 300, 440, 640],
+    hint: [{ k: 'drag', o: 1, to: [24, 56] }, { k: 'wind', rel: 1, p: [[-8, 2], [24, -2]] }, { k: 'wind', rel: 1, p: [[-8, 2], [24, -4]] }, { k: 'wind', rel: 1, p: [[-8, 0], [0, 0]], s: 1.4 }], ht: [0, 300, 440, 640],
     know: { e: '🎈', zh: '热空气会往上升，把轻轻的东西也带上去。', en: 'Hot air rises and lifts light things.', w: ['rise', '上升'] } },
   { name: { zh: '风往哪吹', en: 'Which Way?' }, f: 4, surf: 44, goal: 'fluff', wind: true, noPocket: true,
     shapes: [],
     objs: [{ t: 'fluff', x: 14, y: 36 }, { t: 'thorn', x: 50, y: 41, r: 5 }, { t: 'thorn', x: 58, y: 42, r: 4 }],
     target: [92, 43, 6], seed: [92, 47], bugs: [[28, 24, 1], [48, 21, 1], [66, 14, 1]],
-    hint: [{ k: 'wind', rel: 1, p: [[-6, 6], [10, -14]] }, { k: 'wind', rel: 1, p: [[-8, 2], [24, -6]] }, { k: 'wind', rel: 1, p: [[-8, 2], [24, -6]] }, { k: 'wind', rel: 1, p: [[-8, 0], [10, -2]] }], ht: [0, 90, 210, 350],
+    hint: [{ k: 'wind', rel: 1, p: [[-6, 6], [10, -14]] }, { k: 'wind', rel: 1, p: [[-8, 2], [24, -6]] }, { k: 'wind', rel: 1, p: [[-8, 2], [14, -2]] }], ht: [0, 90, 230],
     know: { e: '🧭', zh: '风往哪边吹，东西就往哪边飘。', en: 'Things float the way the wind blows.', w: ['blow', '吹'] } },
   { name: { zh: '风越大转得越快', en: 'Stronger Wind' }, f: 5, surf: 30, wind: true,
     shapes: [{ k: 'E', c: [[12, 38], [26, 38]], r: 5 }, { k: 'E', c: [[28, 41], [44, 42]], r: 2.2 }],
@@ -1216,6 +1228,148 @@ const LEVELS = [
     water: [[55, 30, 20, 10], [93, 50, 20, 9]], seed: [70, 72], bugs: [[30, 22, 1], [44, 44], [84, 60]], need: 520,
     hint: [[[17, 18], [17, 20]]],
     know: { e: '⚙️', zh: '斜坡、水车和闸门连在一起，就成了一台大机器。', en: 'Ramps, wheels and gates make a big machine.', w: ['machine', '机器'] } },
+
+  // ---------- 世界 ⑥ 天气小镇：云、雨和水的旅行 ----------
+  { name: { zh: '下雨啦', en: 'Rain!' }, f: 0, surf: 30, soak: true, vk: 'wt1',
+    shapes: [],
+    objs: [{ t: 'cloud', x: 20, y: 6, w: 16, rain: 200, rail: [20, 6, 100, 6], x0: 20, x1: 100 }],
+    seed: [80, 33], bugs: [[44, 18, 1], [62, 22, 1], [80, 27, 1]], need: 60,
+    hint: [{ k: 'drag', o: 0, to: [80, 6] }],
+    know: { e: '🌧️', zh: '云里的小水滴越聚越多，太重了，就变成雨落下来。', en: 'When cloud drops get big and heavy, they fall as rain.', w: ['rain', '雨'] } },
+  { name: { zh: '乌云和白云', en: 'Gray or White?' }, f: 1, surf: 30, soak: true, vk: 'wt2',
+    shapes: [],
+    objs: [{ t: 'cloud', x: 46, y: 8, w: 16, rail: [12, 8, 108, 8], x0: 12, x1: 108 }, { t: 'cloud', x: 100, y: 14, w: 16, rain: 200, rail: [12, 14, 108, 14], x0: 12, x1: 108 }],
+    seed: [30, 33], bugs: [[84, 22, 1], [58, 22, 1], [30, 27, 1]], need: 60,
+    hint: [{ k: 'drag', o: 1, to: [30, 14] }],
+    know: { e: '☁️', zh: '白白的云很轻；灰灰的乌云里装满了水，才会下雨。', en: 'White clouds are light. Gray clouds are full of water and bring rain.', w: ['gray', '灰色'] } },
+  { name: { zh: '风吹云走', en: 'Blow It Away' }, f: 2, surf: 40, wind: true, vk: 'wt3',
+    shapes: [],
+    sun: { x: 60, y: -4, a: 90, w: 8 },
+    objs: [{ t: 'cloud', x: 60, y: 14, w: 22, x0: 8, x1: 112 }],
+    seed: [60, 46], bugs: [[60, 24, 1], [56, 32, 1], [64, 36, 1]], light: 120,
+    hint: [{ k: 'wind', rel: 1, o: 0, p: [[-14, 0], [14, 0]] }, { k: 'wind', rel: 1, o: 0, p: [[-14, 0], [14, 0]] }, { k: 'wind', rel: 1, o: 0, p: [[-14, 0], [14, 0]] }], ht: [0, 60, 120],
+    know: { e: '🌤️', zh: '风把云吹走，太阳就出来啦。', en: 'The wind blows the clouds away, and out comes the sun.', w: ['wind', '风'] } },
+  { name: { zh: '攒雨水', en: 'Save the Rain' }, f: 3, surf: 24, vk: 'wt4',
+    shapes: [{ k: 'E', b: [22, 24, 18, 13] }, { k: 'E', c: [[43, 35], [70, 60]], r: 2.2 }],
+    wood: [[40, 30, 3, 7]],
+    objs: [{ t: 'cloud', x: 31, y: 6, w: 16, rain: 220, x0: 31, x1: 31 }],
+    seed: [72, 62], bugs: [[31, 33], [54, 45], [64, 54]], need: 120,
+    hint: [[[41, 33]]], ht: [520],
+    know: { e: '🪣', zh: '雨水可以攒起来，等要用的时候再用。', en: 'We can save rainwater and use it later.', w: ['save', '存'] } },
+  { name: { zh: '雨水找到根', en: 'Rain Finds the Roots' }, f: 4, surf: 30, soak: true, noPocket: true, vk: 'wt5',
+    shapes: [{ k: 'E', c: [[60, 56]], r: 3.2 }],
+    objs: [{ t: 'cloud', x: 60, y: 6, w: 16, rain: 260, x0: 60, x1: 60 }],
+    seed: [60, 56], bugs: [[60, 36], [60, 46], [52, 56]], need: 60,
+    hint: [[[60, 29], [60, 54]]],
+    know: { e: '🌱', zh: '植物的根长在土里，雨水流到根那里，植物才喝得到。', en: 'Roots live in the soil. Rain must reach the roots for the plant to drink.', w: ['root', '根'] } },
+  { name: { zh: '雨过天晴', en: 'After the Rain' }, f: 5, surf: 40, wind: true, soak: true, vk: 'wt6',
+    shapes: [],
+    sun: { x: 60, y: -4, a: 90, w: 8 },
+    objs: [{ t: 'cloud', x: 60, y: 14, w: 22, rain: 120, x0: 8, x1: 112 }],
+    seed: [60, 43], bugs: [[60, 30, 1], [86, 14, 1], [60, 22, 1]], need: 40, light: 120,
+    hint: [{ k: 'wind', rel: 1, o: 0, p: [[-14, 0], [14, 0]] }, { k: 'wind', rel: 1, o: 0, p: [[-14, 0], [14, 0]] }, { k: 'wind', rel: 1, o: 0, p: [[-14, 0], [14, 0]] }], ht: [420, 480, 540],
+    know: { e: '🌈', zh: '雨下完了，云飘走了，太阳又出来了。', en: 'After the rain, the clouds drift away and the sun comes back.', w: ['sunny', '晴天'] } },
+  { name: { zh: '太阳晒水', en: 'Sun on the Pond' }, f: 6, surf: 30, vk: 'wt7',
+    shapes: [{ k: 'E', b: [18, 30, 24, 9] }],
+    sun: { x: 30, y: -6, a: 90, w: 16, hot: true },
+    wood: [[16, 18, 28, 3]],
+    objs: [{ t: 'cloud', x: 86, y: 6, w: 18, catch: true, x0: 86, x1: 86 }],
+    water: [[18, 31, 24, 8]], seed: [86, 33], bugs: [[30, 24, 1], [58, 10, 1], [86, 24, 1]], need: 60,
+    hint: [[[30, 19]]],
+    know: { e: '♨️', zh: '太阳把水晒热，水就变成水蒸气，飞到天上变成云。', en: 'The sun warms water into steam, and steam rises to make clouds.', w: ['steam', '水蒸气'] } },
+  { name: { zh: '水的旅行', en: "Water's Journey" }, f: 7, surf: 30, wind: true, vk: 'wt8',
+    shapes: [{ k: 'E', b: [16, 30, 22, 10] }],
+    objs: [{ t: 'fire', x: 27, y: 22, rail: [27, 22, 27, 37] }, { t: 'cloud', x: 27, y: 8, w: 16, catch: true, x0: 14, x1: 106 }],
+    water: [[16, 32, 22, 8]], seed: [92, 33], bugs: [[27, 24, 1], [60, 14, 1], [92, 26, 1]], need: 50,
+    hint: [{ k: 'drag', o: 0, to: [27, 37] }, { k: 'wind', rel: 1, o: 1, p: [[-14, 0], [14, 0]] }, { k: 'wind', rel: 1, o: 1, p: [[-14, 0], [14, 0]] }, { k: 'wind', rel: 1, o: 1, p: [[-14, 0], [14, 0]] }], ht: [0, 200, 260, 320],
+    know: { e: '🔄', zh: '水从地上飞到天上，又从天上落下来，一直在旅行。', en: 'Water travels up to the sky and back down again, round and round.', w: ['cycle', '循环'] } },
+  { name: { zh: '暴风雨', en: 'The Storm' }, f: 8, surf: 30, wind: true, soak: 32, vk: 'wt9',
+    shapes: [{ k: 'E', b: [52, 30, 14, 12] }, { k: 'R', b: [50, 30, 2, 14] }, { k: 'R', b: [50, 42, 20, 2] }, { k: 'E', c: [[70, 40], [92, 64]], r: 2.2 }],
+    wood: [[66, 30, 3, 12, 'g']],
+    objs: [{ t: 'mill', kind: 'wind', x: 30, y: 21, r: 6, need: 80, gate: 0 }, { t: 'cloud', x: 30, y: 5, w: 16, rain: 240, x0: 8, x1: 112 }],
+    seed: [94, 66], bugs: [[60, 38], [80, 52], [30, 10, 1]], need: 100,
+    hint: [{ k: 'wind', rel: 1, o: 1, p: [[-14, 0], [14, 0]] }, { k: 'wind', p: [[16, 21], [44, 21]], n: 3, gap: 20 }], ht: [0, 80],
+    know: { e: '⛈️', zh: '暴风雨来了：风呼呼地吹，雨哗哗地下。', en: 'A storm brings strong wind and heavy rain.', w: ['storm', '暴风雨'] } },
+  { name: { zh: '天气小镇', en: 'Weather Town' }, f: 9, surf: 30, wind: true, soak: true, vk: 'wt10',
+    shapes: [{ k: 'R', b: [12, 30, 28, 11] }, { k: 'E', b: [14, 28, 24, 11] }],
+    sun: { x: 26, y: -6, a: 90, w: 16, hot: true },
+    wood: [[12, 20, 28, 3]],
+    objs: [{ t: 'cloud', x: 52, y: 8, w: 16, catch: true, x0: 14, x1: 106 }],
+    water: [[14, 31, 24, 8]], seed: [94, 33], bugs: [[26, 26, 1], [62, 12, 1], [94, 26, 1]], need: 50,
+    hint: [[[26, 21]], { k: 'wind', rel: 1, o: 0, p: [[-14, 0], [14, 0]] }, { k: 'wind', rel: 1, o: 0, p: [[-14, 0], [14, 0]] }], ht: [0, 80, 140],
+    know: { e: '🏘️', zh: '太阳、风和云一起合作，把雨送到需要的地方。', en: 'Sun, wind and clouds work together to bring rain where it is needed.', w: ['weather', '天气'] } },
+
+  // ---------- 世界 ⑦ 四季花园：春夏秋冬大挑战（前面学过的东西混在一起） ----------
+  { name: { zh: '春天融雪', en: 'Spring Thaw' }, f: 0, vk: 'ss1',
+    shapes: [{ k: 'E', b: [41, 14, 25, 15] }, { k: 'N', b: [43, 19, 14, 10] }],
+    sun: { x: 50, y: -8, a: 90, w: 14 },
+    objs: [{ t: 'cloud', x: 50, y: 4, w: 22, pop: 1 }],
+    seed: [86, 71], bugs: [[61, 27], [74, 44], [82, 60]], need: 70,
+    hint: [[[50, 4]], [[66, 28], [85, 68]]],
+    know: { e: '🌸', zh: '春天来了，太阳暖暖的，冰雪融化成了水。', en: 'Spring comes, the sun gets warm, and the snow melts.', w: ['spring', '春天'] } },
+  { name: { zh: '春风送种子', en: 'Spring Breeze' }, f: 1, surf: 44, goal: 'fluff', wind: true, noPocket: true, vk: 'ss2',
+    shapes: [{ k: 'D', c: [[90, 44], [100, 37], [112, 37]], r: 1.5 }, { k: 'D', b: [96, 37, 24, 7] }],
+    objs: [{ t: 'fluff', x: 14, y: 36 }, { t: 'thorn', x: 66, y: 41, r: 4 }],
+    target: [104, 35, 7], seed: [104, 39], bugs: [[34, 26, 1], [60, 20, 1], [80, 24, 1]],
+    hint: [{ k: 'wind', rel: 1, p: [[-6, 6], [10, -12]] }, { k: 'wind', rel: 1, p: [[-8, 2], [24, -6]] }, { k: 'wind', rel: 1, p: [[-8, 2], [24, -6]] }, { k: 'wind', rel: 1, p: [[-8, 2], [16, -6]] }], ht: [0, 90, 210, 270],
+    know: { e: '🌼', zh: '春风把蒲公英的种子吹上小山坡，明年这里就开满了花。', en: 'The spring breeze carries dandelion seeds up the hill. Next year it will bloom.', w: ['breeze', '微风'] } },
+  { name: { zh: '小河解冻', en: 'The River Wakes' }, f: 2, surf: 30, vk: 'ss3',
+    shapes: [{ k: 'E', b: [12, 30, 26, 10] }, { k: 'I', b: [38, 30, 4, 10] }, { k: 'E', c: [[43, 38], [70, 60]], r: 2.2 }],
+    sun: { x: 40, y: -4, a: 90, w: 6 },
+    objs: [{ t: 'cloud', x: 40, y: 10, w: 16, rail: [40, 10, 100, 10] }],
+    water: [[12, 32, 26, 8]], seed: [72, 62], bugs: [[40, 20, 1], [56, 48], [66, 56]], need: 110,
+    hint: [{ k: 'drag', o: 0, to: [96, 10] }],
+    know: { e: '🏞️', zh: '春天到了，河里的冰化了，小河又哗啦啦地流起来。', en: 'In spring the river ice melts, and the river flows again.', w: ['river', '小河'] } },
+  { name: { zh: '树荫下', en: 'In the Shade' }, f: 3, surf: 40, vk: 'ss4',
+    shapes: [{ k: 'R', c: [[78, 20], [102, 20]], r: 3 }, { k: 'R', b: [89, 22, 2, 9] }],
+    sun: { x: 30, y: -2, a: 90 },
+    objs: [{ t: 'mirror', x: 30, y: 35, len: 6, a: 0 }],
+    seed: [90, 46], bugs: [[30, 14, 1], [60, 35, 1], [80, 35, 1]], light: 120,
+    hint: [{ k: 'rot', o: 0, a: 45 }],
+    know: { e: '🌳', zh: '夏天的太阳又高又亮，大树下面有一片阴凉。', en: 'The summer sun is high and bright. Under a big tree it is shady.', w: ['summer', '夏天'] } },
+  { name: { zh: '夏天好晒', en: 'Hot Summer' }, f: 4, surf: 30, vk: 'ss5',
+    shapes: [{ k: 'R', b: [8, 30, 26, 10] }, { k: 'E', b: [10, 26, 20, 12] }, { k: 'E', b: [30, 32, 3, 6] }, { k: 'R', b: [33, 38, 42, 2] }, { k: 'E', b: [33, 30, 40, 8] }, { k: 'R', b: [66, 37, 3, 1] }, { k: 'E', c: [[73, 36], [90, 60]], r: 2.2 }],
+    sun: { x: 53, y: -6, a: 90, w: 20, hot: true },
+    wood: [[30, 32, 3, 6]],
+    objs: [{ t: 'cloud', x: 100, y: 10, w: 28, rail: [20, 10, 100, 10] }],
+    water: [[10, 27, 20, 11]], seed: [92, 62], bugs: [[53, 26, 1], [82, 48], [24, 20, 1]], need: 60,
+    hint: [{ k: 'drag', o: 0, to: [53, 10] }, [[31, 34]]], ht: [0, 20],
+    know: { e: '🥵', zh: '夏天太阳很晒，水会被晒干；云遮住太阳，就凉快啦。', en: 'The hot summer sun dries up water. A cloud makes cool shade.', w: ['shade', '阴凉'] } },
+  { name: { zh: '秋天的风车', en: 'Autumn Windmill' }, f: 5, surf: 30, wind: true, vk: 'ss6',
+    shapes: [{ k: 'R', b: [14, 52, 30, 16] }, { k: 'E', b: [16, 54, 26, 12] }, { k: 'R', b: [40, 22, 26, 2] }],
+    objs: [{ t: 'mill', kind: 'wind', x: 30, y: 14, r: 6, pump: { src: [16, 54, 26, 12], out: [42, 20], v: .25 } }],
+    water: [[16, 56, 26, 10]], seed: [88, 60], bugs: [[50, 20, 1], [30, 60], [80, 50]], need: 70,
+    hint: [{ k: 'wind', p: [[14, 12], [48, 12]], n: 8, gap: 15 }, [[68, 31], [87, 57]]], ht: [0, 0],
+    know: { e: '🍂', zh: '秋天风大，风车呼呼地转，帮农民把水抽上来。', en: 'Autumn winds spin the windmill to pump water for the farm.', w: ['autumn', '秋天'] } },
+  { name: { zh: '苹果熟了', en: 'Ripe Apple' }, f: 6, surf: 40, vk: 'ss7',
+    shapes: [{ k: 'R', b: [39, 35, 2, 5] }, { k: 'R', b: [46, 12, 2, 17] }, { k: 'R', b: [56, 12, 2, 17] }, { k: 'R', b: [46, 27, 4, 2] }, { k: 'R', b: [54, 27, 4, 2] }],
+    wood: [[50, 27, 4, 2, 'p']],
+    objs: [{ t: 'lever', x: 40, y: 34, L: 12, a: 0, lim: 25 }, { t: 'ball', x: 30, y: 14, r: 2, mat: 'apple', rope: [30, 2] }],
+    water: [[48, 13, 8, 14]], seed: [56, 44], bugs: [[30, 24, 1], [52, 33, 1], [62, 38, 1]], need: 80,
+    hint: [{ k: 'cut', o: 1, p: [[25, 6], [35, 6]] }],
+    know: { e: '🍎', zh: '苹果熟了会从树上掉下来，东西松开手都会往下掉。', en: 'Ripe apples fall from the tree. Things always fall down.', w: ['apple', '苹果'] } },
+  { name: { zh: '冬天的池塘', en: 'Frozen Pond' }, f: 7, surf: 30, vk: 'ss8',
+    shapes: [{ k: 'R', b: [18, 30, 22, 10] }, { k: 'E', b: [20, 28, 16, 10] }, { k: 'I', b: [20, 32, 16, 6] }, { k: 'E', c: [[41, 37], [70, 60]], r: 2.2 }],
+    wood: [[36, 32, 4, 6]],
+    objs: [{ t: 'fire', x: 6, y: 28, rail: [6, 28, 28, 28] }],
+    seed: [72, 62], bugs: [[28, 22, 1], [54, 48], [66, 56]], need: 100,
+    hint: [{ k: 'drag', o: 0, to: [28, 28] }, [[38, 34]]], ht: [0, 400],
+    know: { e: '⛸️', zh: '冬天很冷，池塘结了冰；天暖了，冰又化成水。', en: 'In cold winter the pond freezes. When it warms up, the ice melts.', w: ['winter', '冬天'] } },
+  { name: { zh: '雪人', en: 'The Snowman' }, f: 8, surf: 30, vk: 'ss9',
+    shapes: [{ k: 'N', c: [[44, 25]], r: 5 }, { k: 'N', c: [[44, 17]], r: 3.6 }, { k: 'E', c: [[50, 31], [74, 56]], r: 2.2 }],
+    objs: [{ t: 'fire', x: 10, y: 28, rail: [10, 28, 37, 28] }],
+    seed: [76, 58], bugs: [[44, 10, 1], [60, 42], [70, 52]], need: 60,
+    hint: [{ k: 'drag', o: 0, to: [37, 28] }],
+    know: { e: '☃️', zh: '雪人碰到热乎乎的东西，就慢慢化成水啦。', en: 'A snowman melts into water when something warm comes near.', w: ['snowman', '雪人'] } },
+  { name: { zh: '四季花园', en: 'Four Seasons Garden' }, f: 9, vk: 'ss10',
+    shapes: [{ k: 'E', b: [10, 14, 22, 15] }, { k: 'N', b: [12, 19, 14, 10] }, { k: 'E', c: [[32, 28], [56, 66]], r: 2.2 },
+      { k: 'R', b: [76, 20, 2, 16] }, { k: 'R', b: [98, 20, 2, 16] }, { k: 'E', b: [78, 14, 20, 20] }, { k: 'E', c: [[88, 36], [64, 66]], r: 2.2 }],
+    sun: { x: 19, y: -8, a: 90, w: 14 },
+    wood: [[78, 32, 20, 2, 'h']],
+    objs: [{ t: 'cloud', x: 19, y: 4, w: 22, pop: 1 }, { t: 'ball', x: 88, y: 4, r: 2, mat: 'apple', rope: [88, -4] }],
+    water: [[78, 26, 20, 6]], seed: [60, 70], bugs: [[19, 10, 1], [88, 20, 1], [44, 48]], need: 150,
+    hint: [[[19, 4]], { k: 'cut', o: 1, p: [[83, 0], [93, 0]] }], ht: [0, 0],
+    know: { e: '🌈', zh: '春夏秋冬，一年四季轮流来，花园一直在变。', en: 'Spring, summer, autumn, winter: the seasons take turns all year.', w: ['season', '季节'] } },
 ];
 // LEVELS-END
 
@@ -1237,6 +1391,10 @@ const WORLDS = [
     th: { sky: ['#78c8f0', '#e6f8ff'], grass: ['#5fae45', '#93d86a', '#7cc85a'], tint: 'rgba(255,230,160,.08)', bg: 'hills' } },
   { icon: '🔧', zh: '工具小屋', en: 'Tool Shed', sub: { zh: '简单机械', en: 'Simple machines' },
     th: { sky: ['#e9c99a', '#fbeed6'], grass: ['#a8743f', '#c99059', '#b98048'], tint: 'rgba(120,70,30,.12)', bg: 'shed' } },
+  { icon: '⛈️', zh: '天气小镇', en: 'Weather Town', sub: { zh: '云、雨和水的旅行', en: 'Clouds, rain & the water cycle' },
+    th: { sky: ['#8fb1d6', '#e3eef9'], grass: ['#4f9a5a', '#7cc87a', '#68b46a'], tint: 'rgba(90,110,150,.08)', bg: 'town' } },
+  { icon: '🌈', zh: '四季花园', en: 'Four Seasons', sub: { zh: '春夏秋冬大挑战', en: 'Spring to winter challenge' },
+    th: { sky: ['#7cc4f2', '#fde9f2'], grass: ['#5aae4a', '#a2dc6c', '#86cc5a'], tint: 'rgba(255,200,220,.06)', bg: 'seasons' } },
 ];
 WORLDS.forEach(wd => { wd.n = wd.n || 10; });
 const W0 = []; { let s = 0; for (const wd of WORLDS) { W0.push(s); s += wd.n; } }   // 每个世界的第一关前面有几关
@@ -1423,7 +1581,27 @@ const VOICE = {
     "sf2": ["云飘走了，太阳就出来了。"],
     "sf3": ["云越多，天就越暗。"],
     "sf4": ["泥土不透光，挖开一条路，阳光就过来了。"],
-    "sf5": ["把挡光的东西都拿走，阳光就能照到芽芽。"]
+    "sf5": ["把挡光的东西都拿走，阳光就能照到芽芽。"],
+    "wt1": ["云里的小水滴越聚越多，太重了，就变成雨落下来。"],
+    "wt2": ["白白的云很轻；灰灰的乌云里装满了水，才会下雨。"],
+    "wt3": ["风把云吹走，太阳就出来啦。"],
+    "wt4": ["雨水可以攒起来，等要用的时候再用。"],
+    "wt5": ["植物的根长在土里，雨水流到根那里，植物才喝得到。"],
+    "wt6": ["雨下完了，云飘走了，太阳又出来了。"],
+    "wt7": ["太阳把水晒热，水就变成水蒸气，飞到天上变成云。"],
+    "wt8": ["水从地上飞到天上，又从天上落下来，一直在旅行。"],
+    "wt9": ["暴风雨来了：风呼呼地吹，雨哗哗地下。"],
+    "wt10": ["太阳、风和云一起合作，把雨送到需要的地方。"],
+    "ss1": ["春天来了，太阳暖暖的，冰雪融化成了水。"],
+    "ss2": ["春风把蒲公英的种子吹上小山坡，明年这里就开满了花。"],
+    "ss3": ["春天到了，河里的冰化了，小河又哗啦啦地流起来。"],
+    "ss4": ["夏天的太阳又高又亮，大树下面有一片阴凉。"],
+    "ss5": ["夏天太阳很晒，水会被晒干；云遮住太阳，就凉快啦。"],
+    "ss6": ["秋天风大，风车呼呼地转，帮农民把水抽上来。"],
+    "ss7": ["苹果熟了会从树上掉下来，东西松开手都会往下掉。"],
+    "ss8": ["冬天很冷，池塘结了冰；天暖了，冰又化成水。"],
+    "ss9": ["雪人碰到热乎乎的东西，就慢慢化成水啦。"],
+    "ss10": ["春夏秋冬，一年四季轮流来，花园一直在变。"]
   },
   "en": {
     "start": ["Help Sprout get a drink!","Dig with your finger!"],
@@ -1506,6 +1684,26 @@ const VOICE = {
     "sf3": ["More clouds make the sky darker."],
     "sf4": ["Dirt blocks light. Dig a path and the sun gets through."],
     "sf5": ["Clear away what blocks the light, and the sun reaches Sprout."],
+    "wt1": ["When cloud drops get big and heavy, they fall as rain."],
+    "wt2": ["White clouds are light. Gray clouds are full of water and bring rain."],
+    "wt3": ["The wind blows the clouds away, and out comes the sun."],
+    "wt4": ["We can save rainwater and use it later."],
+    "wt5": ["Roots live in the soil. Rain must reach the roots for the plant to drink."],
+    "wt6": ["After the rain, the clouds drift away and the sun comes back."],
+    "wt7": ["The sun warms water into steam, and steam rises to make clouds."],
+    "wt8": ["Water travels up to the sky and back down again, round and round."],
+    "wt9": ["A storm brings strong wind and heavy rain."],
+    "wt10": ["Sun, wind and clouds work together to bring rain where it is needed."],
+    "ss1": ["Spring comes, the sun gets warm, and the snow melts."],
+    "ss2": ["The spring breeze carries dandelion seeds up the hill. Next year it will bloom."],
+    "ss3": ["In spring the river ice melts, and the river flows again."],
+    "ss4": ["The summer sun is high and bright. Under a big tree it is shady."],
+    "ss5": ["The hot summer sun dries up water. A cloud makes cool shade."],
+    "ss6": ["Autumn winds spin the windmill to pump water for the farm."],
+    "ss7": ["Ripe apples fall from the tree. Things always fall down."],
+    "ss8": ["In cold winter the pond freezes. When it warms up, the ice melts."],
+    "ss9": ["A snowman melts into water when something warm comes near."],
+    "ss10": ["Spring, summer, autumn, winter: the seasons take turns all year."],
     "w_water": ["water"],
     "w_rock": ["rock"],
     "w_pool": ["pool"],
@@ -1559,7 +1757,21 @@ const VOICE = {
     "w_sunny": ["sunny"],
     "w_dark": ["dark"],
     "w_dig": ["dig"],
-    "w_shine": ["shine"]
+    "w_shine": ["shine"],
+    "w_gray": ["gray"],
+    "w_save": ["save"],
+    "w_root": ["root"],
+    "w_cycle": ["cycle"],
+    "w_storm": ["storm"],
+    "w_weather": ["weather"],
+    "w_spring": ["spring"],
+    "w_breeze": ["breeze"],
+    "w_summer": ["summer"],
+    "w_shade": ["shade"],
+    "w_autumn": ["autumn"],
+    "w_apple": ["apple"],
+    "w_snowman": ["snowman"],
+    "w_season": ["season"]
   }
 };
 // VOICE-END
@@ -1906,12 +2118,17 @@ const segX = (ax, ay, bx, by, cx, cy, dx, dy) => {   // 两条线段相交吗
   const t = ((cx - ax) * (dy - cy) - (cy - ay) * (dx - cx)) / d, u = ((cx - ax) * (by - ay) - (cy - ay) * (bx - ax)) / d;
   return t >= 0 && t <= 1 && u >= 0 && u <= 1;
 };
+// 这一笔是吹风还是挖土：按下去的时候就定好。蒲公英关不用挖土，怎么划都是风；别的风关从天空（草地上面的空地方）开始划才是风
+function windStroke(p) {
+  const d = G.def; if (!d.wind) return false;
+  return d.goal === 'fluff' || (cellAt(G.w, p.x, p.y) === EMPTY && p.y < G.w.surf);
+}
 function swipe(pt, p) {
   const w = G.w, prev = pt.prev;
   for (const b of w.balls) if (b.rope && segX(prev.x, prev.y, p.x, p.y, b.rope[0], b.rope[1], b.x, b.y)) { act([5, b.k]); }
   const dx = p.x - prev.x, dy = p.y - prev.y, d = Math.hypot(dx, dy), n = Math.max(1, Math.ceil(d / .6));
   const now = performance.now();
-  if (G.def.wind && cellAt(w, p.x, p.y) === EMPTY && p.y < w.surf) {   // 在天空划：吹风
+  if (pt.wind) {   // 吹风的一笔（从天空开始划的；蒲公英关每一笔都是风）：划到地面上也还是风，不会挖土
     const dt = Math.max(8, now - pt.gt), ddx = p.x - pt.gp.x, ddy = p.y - pt.gp.y, L = Math.hypot(ddx, ddy);
     if (L >= 1.5 || dt > 60) {
       let vx = ddx * 16.67 / dt, vy = ddy * 16.67 / dt; const m = Math.hypot(vx, vy);
@@ -1939,9 +2156,12 @@ cv.addEventListener('pointerdown', e => {
   const o = grabAt(p);
   if (o && o.t === 'mirror') { G.ptrs.set(e.pointerId, { k: 'rot', o, af: o.a, ang: Math.atan2(p.y - o.y, p.x - o.x), p0: p, moved: false }); Snd.click(); return; }
   if (o) { G.ptrs.set(e.pointerId, { k: 'drag', o, offx: o.x - p.x, offy: o.y - p.y, lx: o.x, ly: o.y }); Snd.click(); return; }
-  const pt = { k: 'swipe', prev: p, gp: p, gt: now };
+  // 落在地上的蒲公英种子：点一下就跳起来
+  const fl = G.w.fluffs.find(f => !f.stick && !(f.pop > 0) && Math.hypot(p.x - f.x, p.y - f.y) < 4);
+  if (fl && !G.w.fluffDone) act([7, fl.k]);
+  const pt = { k: 'swipe', prev: p, gp: p, gt: now, wind: windStroke(p) };
   G.ptrs.set(e.pointerId, pt);
-  if (!(G.def.wind && cellAt(G.w, p.x, p.y) === EMPTY && p.y < G.w.surf) && inWorld(p)) doDig(p.x, p.y);
+  if (!pt.wind && inWorld(p)) doDig(p.x, p.y);
 });
 cv.addEventListener('pointermove', e => {
   if (!G.ptrs.has(e.pointerId)) return;
@@ -2106,6 +2326,21 @@ function drawSky(surfY, th = WORLDS[0].th, plain = false) {
     ctx.fillStyle = 'rgba(110,180,90,.3)'; ctx.beginPath(); ctx.moveTo(0, surfY);
     for (let x = 0; x <= W; x += 20) ctx.lineTo(x, surfY - u * (2.5 + 1.8 * Math.sin(x / W * 7 + 1)));
     ctx.lineTo(W, surfY); ctx.fill();
+  } else if (th.bg === 'town') {   // 天气小镇：远处一排小房子，屋顶上有风向标
+    for (let k = 0; k < 9; k++) {
+      const x = (k + .3) / 9 * W + Math.sin(k * 5) * u * 2, bw = u * (4 + (k * 7 % 3)), bh = u * (3 + (k * 11 % 4));
+      ctx.fillStyle = 'rgba(120,140,170,.18)'; ctx.fillRect(x - bw / 2, surfY - bh, bw, bh);
+      ctx.beginPath(); ctx.moveTo(x - bw / 2 - u * .6, surfY - bh); ctx.lineTo(x, surfY - bh - u * 2.4); ctx.lineTo(x + bw / 2 + u * .6, surfY - bh); ctx.fill();
+      ctx.fillStyle = 'rgba(255,240,180,.3)'; ctx.fillRect(x - u * .7, surfY - bh * .6, u * 1.4, u * 1.2);
+      if (k % 3 === 1) { ctx.strokeStyle = 'rgba(120,140,170,.3)'; ctx.lineWidth = 2; const a = Math.sin(t * .7 + k) * .6; ctx.beginPath(); ctx.moveTo(x, surfY - bh - u * 2.4); ctx.lineTo(x, surfY - bh - u * 4); ctx.moveTo(x - Math.cos(a) * u * 1.2, surfY - bh - u * 4); ctx.lineTo(x + Math.cos(a) * u * 1.2, surfY - bh - u * 4); ctx.stroke(); }
+    }
+  } else if (th.bg === 'seasons') {   // 四季花园：远处四种颜色的树（春天粉、夏天绿、秋天橙、冬天白）
+    const cols = ['rgba(255,170,200,.3)', 'rgba(80,170,80,.25)', 'rgba(240,150,60,.3)', 'rgba(255,255,255,.55)'];
+    for (let k = 0; k < 12; k++) {
+      const x = (k + .5) / 12 * W, h = u * (5 + (k * 17 % 4)), r = u * (2.4 + (k * 7 % 3) * .4);
+      ctx.fillStyle = 'rgba(120,90,60,.15)'; ctx.fillRect(x - u * .35, surfY - h, u * .7, h);
+      ctx.fillStyle = cols[Math.floor(k / 3)]; ctx.beginPath(); ctx.arc(x, surfY - h, r, 0, 7); ctx.arc(x - r * .6, surfY - h + r * .4, r * .65, 0, 7); ctx.arc(x + r * .6, surfY - h + r * .4, r * .65, 0, 7); ctx.fill();
+    }
   } else if (th.bg === 'shed') {
     ctx.strokeStyle = 'rgba(140,90,45,.16)'; ctx.lineWidth = 2;
     for (let x = u * 6; x < W; x += u * 6) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, surfY); ctx.stroke(); }
@@ -2221,10 +2456,11 @@ function groundBelow(x, y) { for (let yy = Math.max(0, Math.floor(y)); yy < GH; 
 function drawSun(s) {
   const u = V.sc, [x, y] = toS(s.x, s.y), t = G.time;
   ctx.save(); ctx.translate(x, y);
-  ctx.fillStyle = 'rgba(255,230,120,.35)'; ctx.beginPath(); ctx.arc(0, 0, u * (4.2 + Math.sin(t * 2) * .3), 0, 7); ctx.fill();
-  ctx.strokeStyle = '#ffc93c'; ctx.lineWidth = u * .5; ctx.lineCap = 'round';
-  for (let k = 0; k < 10; k++) { const a = k / 10 * 6.283 + t * .3; ctx.beginPath(); ctx.moveTo(Math.cos(a) * u * 3.4, Math.sin(a) * u * 3.4); ctx.lineTo(Math.cos(a) * u * 4.4, Math.sin(a) * u * 4.4); ctx.stroke(); }
-  ctx.fillStyle = '#ffd84a'; ctx.beginPath(); ctx.arc(0, 0, u * 2.8, 0, 7); ctx.fill();
+  const hot = !!s.hot;   // 夏天的大太阳：橙红色，光芒更长
+  ctx.fillStyle = hot ? 'rgba(255,150,60,.4)' : 'rgba(255,230,120,.35)'; ctx.beginPath(); ctx.arc(0, 0, u * ((hot ? 5 : 4.2) + Math.sin(t * 2) * .3), 0, 7); ctx.fill();
+  ctx.strokeStyle = hot ? '#ff8a2a' : '#ffc93c'; ctx.lineWidth = u * .5; ctx.lineCap = 'round';
+  for (let k = 0; k < (hot ? 14 : 10); k++) { const a = k / (hot ? 14 : 10) * 6.283 + t * .3, r1 = hot ? 5.6 + Math.sin(t * 4 + k) * .4 : 4.4; ctx.beginPath(); ctx.moveTo(Math.cos(a) * u * 3.4, Math.sin(a) * u * 3.4); ctx.lineTo(Math.cos(a) * u * r1, Math.sin(a) * u * r1); ctx.stroke(); }
+  ctx.fillStyle = hot ? '#ffb03a' : '#ffd84a'; ctx.beginPath(); ctx.arc(0, 0, u * 2.8, 0, 7); ctx.fill();
   ctx.fillStyle = '#8a5a1c'; for (const sx of [-1, 1]) { ctx.beginPath(); ctx.arc(sx * u, -u * .3, u * .28, 0, 7); ctx.fill(); }
   ctx.strokeStyle = '#8a5a1c'; ctx.lineWidth = u * .25; ctx.beginPath(); ctx.arc(0, u * .2, u * .9, .2 * Math.PI, .8 * Math.PI); ctx.stroke();
   ctx.restore();
@@ -2368,7 +2604,14 @@ function drawObjs() {
         }
         o.rot = (o.rot || 0) + (o.vx || 0) / o.r * .5;
         ctx.translate(x, y); ctx.rotate(o.rot); const r = o.r * u;
-        if (o.mat === 'wood') {
+        if (o.mat === 'apple') {   // 红苹果（物理和石头球一样）
+          ctx.rotate(-o.rot);
+          const g = ctx.createRadialGradient(-r * .35, -r * .35, r * .1, 0, 0, r); g.addColorStop(0, '#ff8a80'); g.addColorStop(1, '#d6283a');
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(-r * .35, 0, r * .8, 0, 7); ctx.arc(r * .35, 0, r * .8, 0, 7); ctx.arc(0, r * .15, r * .85, 0, 7); ctx.fill();
+          ctx.strokeStyle = '#6b4423'; ctx.lineWidth = u * .3; ctx.beginPath(); ctx.moveTo(0, -r * .6); ctx.lineTo(r * .1, -r * 1.1); ctx.stroke();
+          ctx.fillStyle = '#4fae45'; ctx.beginPath(); ctx.ellipse(r * .45, -r * .95, r * .4, r * .18, -.5, 0, 7); ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.ellipse(-r * .4, -r * .3, r * .18, r * .28, .5, 0, 7); ctx.fill();
+        } else if (o.mat === 'wood') {
           ctx.fillStyle = '#d6a064'; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill();
           ctx.strokeStyle = 'rgba(122,74,32,.6)'; ctx.lineWidth = u * .18; for (const k of [.35, .65]) { ctx.beginPath(); ctx.arc(0, 0, r * k, 0, 7); ctx.stroke(); }
           ctx.strokeStyle = '#7a4a20'; ctx.lineWidth = u * .3; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.stroke();
